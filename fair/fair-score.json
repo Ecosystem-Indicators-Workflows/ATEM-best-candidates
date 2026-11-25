@@ -1,28 +1,28 @@
 {
-  "repository": "Ecosystem-Indicators-Workflows/TEMPLATE-XREF",
-  "commit": "e9491ee",
-  "date": "2026-11-13",
+  "repository": "Ecosystem-Indicators-Workflows/ATEM-best-candidates",
+  "commit": "00f5126",
+  "date": "2026-11-25",
   "checklist": "ARDC FAIR Software Checklist v0.2",
-  "ardc_url": "https://fairsoftwarechecklist.net/v0.2?f=21&a=30112&i=21201&r=023",
-  "total": 21,
+  "ardc_url": "https://fairsoftwarechecklist.net/v0.2?f=11&a=00112&i=21201&r=023",
+  "total": 17,
   "total_max": 33,
-  "questions_met": 6,
+  "questions_met": 5,
   "all_met": false,
   "principles": [
     {
       "principle": "Findable",
-      "current": 3,
+      "current": 2,
       "target": 4,
       "max": 4,
-      "pct": 75,
+      "pct": 50,
       "_row": "Findable"
     },
     {
       "principle": "Accessible",
-      "current": 7,
+      "current": 4,
       "target": 10,
       "max": 10,
-      "pct": 70,
+      "pct": 40,
       "_row": "Accessible"
     },
     {
@@ -46,12 +46,12 @@
     {
       "id": "f:q0",
       "label": "Indexed by search engines",
-      "current": 2,
+      "current": 1,
       "target": 3,
       "max": 3,
       "met": false,
-      "has": "Hosted on GitHub (basic search indexing)",
-      "needs": "No web page with SEO (Quarto site / WorkflowHub)"
+      "has": "Machine-readable metadata file",
+      "needs": "Not public, so not indexed"
     },
     {
       "id": "f:q1",
@@ -66,12 +66,12 @@
     {
       "id": "a:q0",
       "label": "Identifier gives a copy",
-      "current": 3,
+      "current": 0,
       "target": 3,
       "max": 3,
-      "met": true,
-      "has": "Public repo: anyone can clone it",
-      "needs": ""
+      "met": false,
+      "has": "",
+      "needs": "Repo is private: others cannot download it"
     },
     {
       "id": "a:q1",
@@ -100,7 +100,7 @@
       "target": 1,
       "max": 1,
       "met": true,
-      "has": "Openly available",
+      "has": "GitHub supports authentication",
       "needs": ""
     },
     {

@@ -97,20 +97,21 @@ other case-study specific references.
 <!-- FAIR:START -->
 ## FAIR assessment
 
-[![FAIR checklist badge](https://fairsoftwarechecklist.net/badge.svg)](https://fairsoftwarechecklist.net/v0.2?f=21&a=30112&i=21201&r=023) ![EIW FAIR score](https://img.shields.io/badge/EIW%20FAIR-21%2F33-orange)
+[![FAIR checklist badge](https://fairsoftwarechecklist.net/badge.svg)](https://fairsoftwarechecklist.net/v0.2?f=11&a=00112&i=21201&r=023) ![EIW FAIR score](https://img.shields.io/badge/EIW%20FAIR-17%2F33-orange)
 
-**21 / 33 points · 6 / 15 questions at EIW target** · not yet at EIW minimum
+**17 / 33 points · 5 / 15 questions at EIW target** · not yet at EIW minimum
 
 | Principle | Score | EIW target |
 |---|---|---|
-| Findable | 3 / 4 (75%) | 4 / 4 |
-| Accessible | 7 / 10 (70%) | 10 / 10 |
+| Findable | 2 / 4 (50%) | 4 / 4 |
+| Accessible | 4 / 10 (40%) | 10 / 10 |
 | Interoperable | 6 / 12 (50%) | 12 / 12 |
 | Reusable | 5 / 7 (71%) | 6 / 7 |
 
-<details><summary>Gaps to close (9)</summary>
+<details><summary>Gaps to close (10)</summary>
 
-- **f:q0 Indexed by search engines** (2 / 3): No web page with SEO (Quarto site / WorkflowHub)
+- **f:q0 Indexed by search engines** (1 / 3): Not public, so not indexed
+- **a:q0 Identifier gives a copy** (0 / 3): Repo is private: others cannot download it
 - **a:q1 Persistent identifier (DOI)** (0 / 2): No DOI: a GitHub URL can move or vanish
 - **a:q4 Identifier in metadata** (2 / 3): No DOI in CITATION.cff
 - **i:q0 Open, domain-common formats** (2 / 3): No open geospatial formats (GeoTIFF/COG, GeoPackage)
@@ -124,5 +125,5 @@ other case-study specific references.
 
 ![FAIR scores per question](fair/fair-scores.png)
 
-<sub>Updated 2026-11-13 from commit `e9491ee` by `.fair/fair_check.R`. Edit `.fair/fair-checklist.yml`, not this block.</sub>
+<sub>Updated 2026-11-25 from commit `00f5126` by `.fair/fair_check.R`. Edit `.fair/fair-checklist.yml`, not this block.</sub>
 <!-- FAIR:END -->
