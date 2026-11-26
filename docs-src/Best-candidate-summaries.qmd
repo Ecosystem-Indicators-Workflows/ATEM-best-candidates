@@ -1,0 +1,235 @@
+---
+author: JR Ferrer-Paris
+title: Summary of Best candidate Ecosystem Functional Groups across all Australian Terrestrial Vegetation Maps
+format: html
+---
+
+```{r}
+#| label: setup
+library(terra)
+library(here)
+library(geco)
+library(dplyr)
+library(readr)
+library(tidyr)
+library(fasterRaster)
+
+grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS
+faster(grassDir = grassDir)
+opts. <- faster()
+faster(memory = 1024 * 8, cores = 8)
+
+source(here::here("scripts", "functions.R"))
+
+gisdata_dir <- here::here("data/source-data")
+
+out_dir <- here::here("results/output1-mosaic-best-candidates")
+
+output_files <- c(
+  "ATEM-best-candidates.tif",
+  "ATEM-best-candidates.tif.vat.dbf"
+)
+output_files <- file.path(out_dir, output_files)
+names(output_files) <- c(
+  "target_tiff",
+  "target_vat"
+)
+
+## fast from fasterRaster
+target_raster <- fast(output_files["target_tiff"])
+
+
+input_files <- list.files(gisdata_dir, recursive = TRUE, full.names = TRUE)
+
+best_tbls <- grep("best-candidate.csv", input_files, value = TRUE)
+```
+
+
+```{r}
+best_TAS <- read_csv(best_tbls[1]) |>
+  transmute(
+    state = "TAS",
+    source_class = "Vegetation Communities",
+    source_id = VEGCODE,
+    source_desc = VEGCODE_D,
+    eligible,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+
+
+best_WA <- read_csv(best_tbls[2]) |>
+  transmute(
+    state = "WA",
+    source_class = "System-Association",
+    source_id = as.character(`System-Association Code`),
+    source_desc = `Original Association Description`,
+    eligible,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+
+best_NSW <- read_csv(best_tbls[3]) |>
+  transmute(
+    state = "NSW",
+    source_class = "Plant Community Type",
+    source_id = as.character(PCTID),
+    source_desc = PCTName,
+    eligible,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+
+best_NT <- read_csv(best_tbls[4]) |>
+  transmute(
+    state = "NT",
+    source_class = "Map unit",
+    source_id = as.character(MAPUNIT),
+    source_desc = ENV_DESC,
+    eligible,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+
+best_QLD <- read_csv(best_tbls[5]) |>
+  transmute(
+    state = "QLD",
+    source_class = "Regional Ecosystems",
+    source_id = re_name,
+    source_desc = SHORT_DESCRIPTION,
+    eligible = mapped,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+```
+
+
+```{r}
+best_AUS <- bind_rows(best_NSW, best_NT, best_QLD, best_TAS, best_WA)
+```
+
+
+```{r}
+best_AUS |>
+    filter(eligible) |>
+    summarise(
+        total_source = n_distinct(source_id),
+        total_target = n_distinct(target_id),
+        nr_interpreters = max(total_interp, na.rm = TRUE),
+        .by = c(state, source_class)
+    )
+```
+
+```{r}
+best_AUS |>
+  filter(eligible) |>
+  summarise(
+    total = n_distinct(source_id),
+    .by = c(state, target_id, target_desc)
+  ) |>
+  arrange(target_id) |>
+  pivot_wider(names_from = state, values_from = total) |>
+  print(n = 100)
+```
+
+
+```{r}
+best_AUS |>
+    filter(eligible) |>
+    mutate(
+        prop_support = supporting / total_interp,
+        support = case_when(
+            prop_support == 1 & supporting > 1 ~ "All interpreters supporting",
+            prop_support == 1 ~ "Single interpreter",
+            prop_support > .5 ~ "Majority of interpreters supporting",
+            TRUE ~ "Minority of interpreters supporting"
+        )
+    ) |>
+    summarise(
+        total = n_distinct(source_id),
+        .by = c(support)
+    ) |>
+    arrange(support)
+```
+
+
+## T5.6: Semi-arid woodlands
+
+```{r}
+TF1.6 <- target_raster %in% 75
+plot(TF1.6)
+
+best_AUS |>
+    filter(eligible, target_id %in% c("TF1.6")) |>
+    select(state, source_desc) |>
+    print(n = 100)
+```
+
+### Red List of Ecosystem assessments
+
+- Alpine bogs in Australian Alps (NSW, ACT, VIC) @Rowland_2026
+- Alpine bogs in Tasmania @Rowland_2026 
+- Newnes Plateau Shrub Swamp (NSW) @Keith2023
+- Coastal sandstone upland swamps (NSW) @Keith2013
+
+
+### Green Status of Ecosystem assessments
+
+- Swamps of the Fleurieu Peninsula (Work in progress)
+- Alpine bogs in Australian Alps (NSW, ACT, VIC) (Work in progress)
+- Alpine bogs in Tasmania (Work in progress)
+
+### Reproducible workflows
+
+- https://github.com/Ecosystem-Indicators-Workflows/tasmanian-bogs-water-balance
+
+## T5.6: Semi-arid woodlands
+
+```{r}
+T5.6 <- target_raster %in% 35
+plot(T5.6)
+
+best_AUS |>
+    filter(eligible, target_id %in% c("T5.6")) |>
+    select(state, source_desc) |>
+    slice_sample(n = 30)
+```
+
+### Red List of Ecosystem assessments
+
+Georgina gidgee woodlands (SA, WA, NT, NSW, QLD) @Wardle_2015
+
+### Green Status of Ecosystem assessments
+
+Brigalow In preparation 
+
+### Reproducible workflows
+
+- @GURU2016221 
+- @raj_singh2026
+
