@@ -1,6 +1,7 @@
 ---
 author: JR Ferrer-Paris
 title: Summary of Best candidate Ecosystem Functional Groups across all Australian Terrestrial Vegetation Maps
+format: html
 ---
 
 ```{r}
@@ -11,11 +12,31 @@ library(geco)
 library(dplyr)
 library(readr)
 library(tidyr)
+library(fasterRaster)
 
-#| label: Custom functions and options
+grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS
+faster(grassDir = grassDir)
+opts. <- faster()
+faster(memory = 1024 * 8, cores = 8)
+
 source(here::here("scripts", "functions.R"))
 
 gisdata_dir <- here::here("data/source-data")
+
+out_dir <- here::here("results/output1-mosaic-best-candidates")
+
+output_files <- c(
+  "ATEM-best-candidates.tif",
+  "ATEM-best-candidates.tif.vat.dbf"
+)
+output_files <- file.path(out_dir, output_files)
+names(output_files) <- c(
+  "target_tiff",
+  "target_vat"
+)
+
+## fast from fasterRaster
+target_raster <- fast(output_files["target_tiff"])
 
 
 input_files <- list.files(gisdata_dir, recursive = TRUE, full.names = TRUE)
@@ -115,13 +136,13 @@ best_AUS <- bind_rows(best_NSW, best_NT, best_QLD, best_TAS, best_WA)
 
 ```{r}
 best_AUS |>
-  filter(eligible) |>
-  summarise(
-    total_source = n_distinct(source_id),
-    total_target = n_distinct(target_id),
-    nr_interpreters=max(total_interp, na.rm=TRUE),
-    .by = c(state,  source_class)
-  ) 
+    filter(eligible) |>
+    summarise(
+        total_source = n_distinct(source_id),
+        total_target = n_distinct(target_id),
+        nr_interpreters = max(total_interp, na.rm = TRUE),
+        .by = c(state, source_class)
+    )
 ```
 
 ```{r}
@@ -139,13 +160,76 @@ best_AUS |>
 
 ```{r}
 best_AUS |>
-  filter(eligible) |>
-  summarise(
-    support = mean(supporting / total_interp),
-    total = n_distinct(source_id),
-    .by = c(supporting, total_interp)
-  ) |>
-  arrange(desc(support))
-
-
+    filter(eligible) |>
+    mutate(
+        prop_support = supporting / total_interp,
+        support = case_when(
+            prop_support == 1 & supporting > 1 ~ "All interpreters supporting",
+            prop_support == 1 ~ "Single interpreter",
+            prop_support > .5 ~ "Majority of interpreters supporting",
+            TRUE ~ "Minority of interpreters supporting"
+        )
+    ) |>
+    summarise(
+        total = n_distinct(source_id),
+        .by = c(support)
+    ) |>
+    arrange(support)
 ```
+
+
+## T5.6: Semi-arid woodlands
+
+```{r}
+TF1.6 <- target_raster %in% 75
+plot(TF1.6)
+
+best_AUS |>
+    filter(eligible, target_id %in% c("TF1.6")) |>
+    select(state, source_desc) |>
+    print(n = 100)
+```
+
+### Red List of Ecosystem assessments
+
+- Alpine bogs in Australian Alps (NSW, ACT, VIC) @Rowland_2026
+- Alpine bogs in Tasmania @Rowland_2026 
+- Newnes Plateau Shrub Swamp (NSW) @Keith2023
+- Coastal sandstone upland swamps (NSW) @Keith2013
+
+
+### Green Status of Ecosystem assessments
+
+- Swamps of the Fleurieu Peninsula (Work in progress)
+- Alpine bogs in Australian Alps (NSW, ACT, VIC) (Work in progress)
+- Alpine bogs in Tasmania (Work in progress)
+
+### Reproducible workflows
+
+- https://github.com/Ecosystem-Indicators-Workflows/tasmanian-bogs-water-balance
+
+## T5.6: Semi-arid woodlands
+
+```{r}
+T5.6 <- target_raster %in% 35
+plot(T5.6)
+
+best_AUS |>
+    filter(eligible, target_id %in% c("T5.6")) |>
+    select(state, source_desc) |>
+    slice_sample(n = 30)
+```
+
+### Red List of Ecosystem assessments
+
+Georgina gidgee woodlands (SA, WA, NT, NSW, QLD) @Wardle_2015
+
+### Green Status of Ecosystem assessments
+
+Brigalow In preparation 
+
+### Reproducible workflows
+
+- @GURU2016221 
+- @raj_singh2026
+
