@@ -1,0 +1,151 @@
+---
+author: JR Ferrer-Paris
+title: Summary of Best candidate Ecosystem Functional Groups across all Australian Terrestrial Vegetation Maps
+---
+
+```{r}
+#| label: setup
+library(terra)
+library(here)
+library(geco)
+library(dplyr)
+library(readr)
+library(tidyr)
+
+#| label: Custom functions and options
+source(here::here("scripts", "functions.R"))
+
+gisdata_dir <- here::here("data/source-data")
+
+
+input_files <- list.files(gisdata_dir, recursive = TRUE, full.names = TRUE)
+
+best_tbls <- grep("best-candidate.csv", input_files, value = TRUE)
+```
+
+
+```{r}
+best_TAS <- read_csv(best_tbls[1]) |>
+  transmute(
+    state = "TAS",
+    source_class = "Vegetation Communities",
+    source_id = VEGCODE,
+    source_desc = VEGCODE_D,
+    eligible,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+
+
+best_WA <- read_csv(best_tbls[2]) |>
+  transmute(
+    state = "WA",
+    source_class = "System-Association",
+    source_id = as.character(`System-Association Code`),
+    source_desc = `Original Association Description`,
+    eligible,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+
+best_NSW <- read_csv(best_tbls[3]) |>
+  transmute(
+    state = "NSW",
+    source_class = "Plant Community Type",
+    source_id = as.character(PCTID),
+    source_desc = PCTName,
+    eligible,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+
+best_NT <- read_csv(best_tbls[4]) |>
+  transmute(
+    state = "NT",
+    source_class = "Map unit",
+    source_id = as.character(MAPUNIT),
+    source_desc = ENV_DESC,
+    eligible,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+
+best_QLD <- read_csv(best_tbls[5]) |>
+  transmute(
+    state = "QLD",
+    source_class = "Regional Ecosystems",
+    source_id = re_name,
+    source_desc = SHORT_DESCRIPTION,
+    eligible = mapped,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+```
+
+
+```{r}
+best_AUS <- bind_rows(best_NSW, best_NT, best_QLD, best_TAS, best_WA)
+```
+
+
+```{r}
+best_AUS |>
+  filter(eligible) |>
+  summarise(
+    total_source = n_distinct(source_id),
+    total_target = n_distinct(target_id),
+    nr_interpreters=max(total_interp, na.rm=TRUE),
+    .by = c(state,  source_class)
+  ) 
+```
+
+```{r}
+best_AUS |>
+  filter(eligible) |>
+  summarise(
+    total = n_distinct(source_id),
+    .by = c(state, target_id, target_desc)
+  ) |>
+  arrange(target_id) |>
+  pivot_wider(names_from = state, values_from = total) |>
+  print(n = 100)
+```
+
+
+```{r}
+best_AUS |>
+  filter(eligible) |>
+  summarise(
+    support = mean(supporting / total_interp),
+    total = n_distinct(source_id),
+    .by = c(supporting, total_interp)
+  ) |>
+  arrange(desc(support))
+
+
+```
