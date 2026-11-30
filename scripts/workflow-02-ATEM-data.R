@@ -4,6 +4,7 @@ library(geco)
 library(dplyr)
 library(readr)
 library(tidyr)
+library(ecoSynthesis)
 library(fasterRaster)
 
 grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS
@@ -19,7 +20,25 @@ if (!dir.exists(out_dir)) {
 }
 
 input_files <- list.files(gisdata_dir, recursive = TRUE, full.names = TRUE)
-
+output_files <- c(
+  "ATEM-best-candidates-table.csv",
+  "ATEM-best-candidates-mosaic.tif",
+  "IUCN-GET-pixel-lookup.csv",
+  "ATEM-best-candidates.clr",
+  "ATEM-best-candidates.qml",
+  "ATEM-best-candidates.tif",
+  "ATEM-best-candidates.tif.vat.dbf"
+)
+output_files <- file.path(out_dir, output_files)
+names(output_files) <- c(
+  "best_tbl_file",
+  "mosaic_tiff",
+  "efg_lookup_table",
+  "target_clr_table",
+  "target_qml_style",
+  "target_tiff",
+  "target_vat"
+)
 best_tbls <- grep("best-candidate.csv", input_files, value = TRUE)
 
 
@@ -104,56 +123,70 @@ best_QLD <- read_csv(best_tbls[5]) |>
     supporting
   )
 
-best_AUS <- bind_rows(best_NSW, best_NT, best_QLD, best_TAS, best_WA)
+
+best_SA1 <- read_csv(best_tbls[6]) |>
+  transmute(
+    state = "SA",
+    source_class = "Map units",
+    source_id = as.character(rclNum),
+    source_desc = clustLabel,
+    eligible = on_map,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
 
 
-best_AUS |>
-  filter(eligible) |>
-  summarise(
-    total = n_distinct(source_id),
-    .by = c(state, target_id)
-  ) |>
-  arrange(target_id) |>
-  pivot_wider(names_from = state, values_from = total) |>
-  print(n = 100)
+best_SA2 <- read_csv(best_tbls[7]) |>
+  transmute(
+    state = "SA",
+    source_class = "Veg units",
+    source_id = PE_VEG_ID,
+    source_desc = PEVEG_DESCRIPTION,
+    eligible = on_map,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
 
-best_AUS |>
-  filter(eligible) |>
-  summarise(
-    support = mean(supporting / total_interp),
-    total = n_distinct(source_id),
-    .by = c(supporting, total_interp)
-  ) |>
-  arrange(desc(support))
-
-
-output_files <- c(
-  "ATEM-best-candidates-mosaic.tif",
-  "IUCN-GET-pixel-lookup.csv",
-  "ATEM-best-candidates.clr",
-  "ATEM-best-candidates.qml",
-  "ATEM-best-candidates.tif",
-  "ATEM-best-candidates.tif.vat.dbf"
+best_VIC <- read_csv(best_tbls[8]) |>
+  transmute(
+    state = "VIC",
+    source_class = "EVC",
+    source_id = as.character(Zone),
+    source_desc = EVCName,
+    eligible,
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+best_AUS <- bind_rows(
+  best_NSW,
+  best_NT,
+  best_QLD,
+  best_TAS,
+  best_WA,
+  best_SA1,
+  best_SA2,
+  best_VIC
 )
-output_files <- file.path(out_dir, output_files)
-names(output_files) <- c(
-  "mosaic_tiff",
-  "efg_lookup_table",
-  "target_clr_table",
-  "target_qml_style",
-  "target_tiff",
-  "target_vat"
-)
 
-## fast from fasterRaster
-target_raster <- fast(output_files["mosaic_tiff"])
+write_csv(best_AUS, file = output_files["best_tbl_file"])
 
+antropogenic <- IUCN_GET_LUT |> filter(biome_id %in% c("T7", "F3", "MT3", "M4"))
 
-pixel_counts <- freq(target_raster)
-print(pixel_counts) # data.table object
-
-
-pixel_counts$Value <- as.numeric(as.character(pixel_counts$Value))
 
 t5_6_info <- tibble(
   EFG = "T5.6",
@@ -174,6 +207,26 @@ efg_info <- geco::geco_efg_data() |>
   dplyr::rename("EFG" = "efg_code") |>
   dplyr::bind_rows(t5_6_info) |>
   dplyr::arrange(efg_pixel_value)
+
+efg_info |> dplyr::filter(EFG %in% antropogenic$efg_id)
+
+exclude_pixels <- efg_info |>
+  dplyr::filter(EFG %in% antropogenic$efg_id) |>
+  pull(efg_pixel_value)
+
+## fast from fasterRaster
+mosaic_raster <- fast(output_files["mosaic_tiff"])
+
+mask_raster <- mosaic_raster %in% exclude_pixels
+
+target_raster <- mask(mosaic_raster, mask_raster, maskvalue = 0)
+
+
+pixel_counts <- freq(target_raster)
+print(pixel_counts) # data.table object
+
+
+# pixel_counts$Value <- as.numeric(as.character(pixel_counts$Value))
 
 efg_lookup_tbl <- pixel_counts |>
   left_join(efg_info, by = c("value" = "efg_pixel_value"))
@@ -222,7 +275,7 @@ writeLines(qml_lines(qml_entries), output_files["target_qml_style"])
 ctab <- efg_info |>
   filter(EFG %in% efg_lookup_tbl$EFG) |>
   transmute(value = efg_pixel_value, color = efg_hex_code)
-coltab(target_raster) <- ctab
+# coltab(target_raster) <- ctab
 
 raster_attributes <- efg_lookup_tbl |>
   transmute(

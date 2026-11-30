@@ -39,7 +39,10 @@ ids <- c(
   NSW = "24398850",
   TAS = "24034201",
   NT = "24462545",
-  QLD = "24522285"
+  QLD = "24522285",
+  SA1 = "24603462",
+  SA2 = "24603390",
+  VIC = "24660477"
 )
 for (id in ids) {
   rec <- zenodo$getDepositionById(id)
