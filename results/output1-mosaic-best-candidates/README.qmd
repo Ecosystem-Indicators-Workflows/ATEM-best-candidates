@@ -20,26 +20,33 @@ library(knitr)
 library(jsonlite)
 library(here)
 
-out_dir <- here::here("results", "output2-NSW-extant")
+out_dir <- here::here("results", "output1-mosaic-best-candidates")
 
 # Load metadata, CSV tables, and GeoTIFF rasters
 zenodo_meta <- fromJSON(file.path(out_dir, ".zenodo.json"))
-datapkg <- fromJSON(file.path(out_dir, "datapackage.json"), simplifyVector = FALSE)
-# xref_tbl <- read_csv(file.path(out_dir, "NSWPCT-xref-best-candidate.csv"), show_col_types = FALSE)
-efg_lut <- read_csv(file.path(out_dir, "IUCN-GET-pixel-lookup.csv"), show_col_types = FALSE)
-# PCTs on the 5 m source map (value table of the SVTM raster, written by scripts/xref-workflow.R)
-# pct_on_map <- xref_tbl |>
-#     filter(on_map, eligible) |>
-#     pull(PCTID) |>
-#     n_distinct()
+datapkg <- fromJSON(
+  file.path(out_dir, "datapackage.json"),
+  simplifyVector = FALSE
+)
+xref_tbl <- read_csv(
+  file.path(out_dir, "ATEM-best-candidates-table.csv"),
+  show_col_types = FALSE
+)
+efg_lut <- read_csv(
+  file.path(out_dir, "IUCN-GET-pixel-lookup.csv"),
+  show_col_types = FALSE
+)
 
-r_target <- rast(file.path(out_dir, "NSW-extant-EFG-target.tiff"))
-# r_memb <- rast(file.path(out_dir, "NSWPCT-xref-membership.tiff"))
-# r_supp <- rast(file.path(out_dir, "NSWPCT-xref-supporting.tiff"))
+r_target <- rast(file.path(out_dir, "ATEM-best-candidates.tif"))
 
 # Spatial grid statistics
 crs_info <- crs(r_target, describe = TRUE)
-crs_label <- sprintf("%s (%s:%s)", crs_info$name[1], crs_info$authority[1], crs_info$code[1])
+crs_label <- sprintf(
+  "%s (%s:%s)",
+  crs_info$name[1],
+  crs_info$authority[1],
+  crs_info$code[1]
+)
 res_xy <- res(r_target)
 pixel_km2 <- prod(res_xy) / 1e6
 pixel_ha <- prod(res_xy) / 1e4
@@ -51,7 +58,7 @@ ext_bbox <- as.vector(ext(r_target)) # xmin, xmax, ymin, ymax
 
 # Frequency tables from rasters (the target raster is categorical: values are labels)
 freq_target <- as_tibble(freq(r_target)) |>
-    transmute(label = as.character(value), count)
+  transmute(label = as.character(value), count)
 # freq_supp <- as_tibble(freq(r_supp)) |> select(value, count)
 # memb_minmax <- as.numeric(minmax(r_memb))
 
@@ -133,6 +140,8 @@ mapped_area_km2 <- mapped_pixels * pixel_km2
 
 > *Note: This `README.md` is dynamically generated from [`README.qmd`](README.qmd) by inspecting the output GeoTIFFs and CSV tables. To update all statistics after regenerating the data, run `quarto render results/output1-best-candidate-raster/README.qmd`.*
 
+`r zenodo_meta$description`
+
 ---
 
 ## Author contributions
@@ -145,7 +154,11 @@ mapped_area_km2 <- mapped_pixels * pixel_km2
 
 data.frame(zenodo_meta$creators) |>
     mutate(
-        orcidstr = if_else(!is.na(orcid), sprintf(" (ORCID: [%1$s](http://orcid.org/%1$s)) — ", orcid), " — "),
+        orcidstr = if_else(
+            !is.na(orcid),
+            sprintf(" (ORCID: [%1$s](http://orcid.org/%1$s)) — ", orcid),
+            " — "
+        ),
         affstr = if_else(!is.na(affiliation), sprintf("*%s*", affiliation), ""),
         authorstr = sprintf("- **%s**%s%s\n", name, orcidstr, affstr)
     ) |>
@@ -186,7 +199,7 @@ Work in progress
 
 ## 3. Spatial Specifications
 
-All three GeoTIFF files (`NSWPCT-xref-target.tiff`, `NSWPCT-xref-membership.tiff`, `NSWPCT-xref-supporting.tiff`) share an identical spatial grid:
+Spatial grid for the Geotiff file:
 
 | Property | Value |
 |---|---|
@@ -196,12 +209,11 @@ All three GeoTIFF files (`NSWPCT-xref-target.tiff`, `NSWPCT-xref-membership.tiff
 | **Mapped Pixels** | ``r format(mapped_pixels, big.mark = ",")`` valid pixels (``r sprintf("%s km²", format(round(mapped_area_km2, 2), big.mark = ",", nsmall = 2))`` total mapped area) |
 | **NoData (`NA`) Pixels** | ``r format(nodata_pixels, big.mark = ",")`` pixels (outside the SVTM extent, *Not classified*, and PCTs without a cross-reference) |
 | **Bounding Box (`xmin, xmax, ymin, ymax`)** | ``r sprintf("%.0f, %.0f, %.0f, %.0f", ext_bbox[1], ext_bbox[2], ext_bbox[3], ext_bbox[4])`` (meters, `r paste0(crs_info$authority[1], ":", crs_info$code[1])`) |
-| **Resampling rule** | Nearest neighbour from the 5 m source raster (GDAL `warp`, `-r near`, overviews not used) |
-| **Embedded GDAL Metadata Tags** | `AREA_OR_POINT = Area`<br>`PROJECT = Ecosystem Indicators Workflows`<br>`DESCRIPTION = Synthesis of crossreference from NSW PCT (SVTM C3.0) to IUCN GET`<br>`TITLE = <Layer-specific title>` |
+
 
 ---
 
-## 4. Lookup Table: Target Pixel Values (`NSWPCT-xref-target.tiff`)
+## 4. Lookup Table: Target Pixel Values 
 
 Work in progress
 
@@ -223,7 +235,6 @@ Work in progress
 
 ### License & Mandatory Attribution
 - **Dataset & Documentation:** Licensed under **Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))**.
-- **Source Spatial Data Attribution:** *NSW State Vegetation Type Map (SVTM) pre-clearing PCT, release C3.0*, © State Government of NSW and NSW Department of Climate Change, Energy, the Environment and Water 2020, license: [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Previous versions are available via the [SEED portal](https://datasets.seed.nsw.gov.au/dataset/nsw-state-vegetation-type-map).
 - **Scripts/Code:** Licensed under the **MIT License** (see [`LICENSE`](LICENSE)).
 
 ### Funding & Acknowledgements
@@ -236,5 +247,3 @@ This work was supported by:
 
 - **IUCN (2025).** *Standards, methods and guidelines for cross-referencing ecosystem classifications and maps to the IUCN Global Ecosystem Typology*. Version 1.0. Edited by D. A. Keith, A. Dayaram, A. Driver, J. R. Ferrer-Paris, R. Francis, S. Hay, N. J. Murray, E. Nicholson, J. Santos, A. L. Skowno, and M. G. Tozer. Gland, Switzerland: IUCN. ISBN: 978-2-8317-2348-8. <https://doi.org/10.2305/CPPC6126>
 - **Keith, D. A., Ferrer-Paris, J. R., Nicholson, E., et al. (2022).** A function-based typology for Earth's ecosystems. *Nature*, 610(7932), 513–518. <https://doi.org/10.1038/s41586-022-05318-4>
-- **NSW Department of Climate Change, Energy, the Environment and Water.** *NSW State Vegetation Type Map (SVTM) Extant PCT*, release C2.0 (`SVTM_NSW_Extant_PCT_vC2_0_M2_2_108`). © State Government of NSW and NSW Department of Climate Change, Energy, the Environment and Water 2020. SEED portal. <https://datasets.seed.nsw.gov.au/dataset/nsw-state-vegetation-type-map>
-- **NSW Department of Climate Change, Energy, the Environment and Water.** *BioNet Plant Community Type data* (Plant Community Type list). <https://www.environment.nsw.gov.au/publications/bionet-plant-community-type-data>
