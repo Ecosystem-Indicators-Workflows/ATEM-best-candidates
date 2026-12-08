@@ -306,7 +306,7 @@ datapkg$created <- metadata$publication_date <- format(
 )
 
 metadata$description <- glue::glue(
-  "<p>This dataset provides a 90 m spatial dataset of the distribution of Level 3 Ecosystem Functional Groups (EFGs) of the <strong>IUCN Global Ecosystem Typology (IUCN GET)</strong> in Australia based on a combination of state level products from New South Wales, Queensland, Northern Territory, Western Australia and Tasmania.Other states and territories will be incorporated in subsequent versions.</p>
+  "<p>This dataset provides a 90 m spatial dataset of the distribution of Level 3 Ecosystem Functional Groups (EFGs) of the <strong>IUCN Global Ecosystem Typology (IUCN GET)</strong> in Australia based on a combination of state level products from New South Wales, Queensland, Northern Territory, Western Australia, Tasmania, South Australia and Victoria. </p>
 
 
 <p>The EFG <strong>T5.6 Semi-arid woodlands</strong> is used by the interpreters but is not in the IUCN GET Level 3 list; it is mapped with pixel value 35.</p>"

@@ -44,6 +44,7 @@ ids <- c(
   SA2 = "24603390",
   VIC = "24660477"
 )
+linkinfo <- recinfo <- tibble()
 for (id in ids) {
   rec <- zenodo$getDepositionById(id)
 
@@ -51,6 +52,28 @@ for (id in ids) {
     warning("Could not fetch record: ", id)
     next
   }
+
+  recinfo <- bind_rows(
+    recinfo,
+    tibble(
+      concept_id = rec$getConceptId(),
+      id = rec$getId(),
+      published = rec$is_published,
+      draft = rec$is_draft,
+      created = rec$created,
+      updated = rec$updated,
+      title = rec$metadata$title,
+      version = rec$metadata$version
+    )
+  )
+  rlinks <- bind_rows(lapply(rec$metadata$related_identifiers, function(x) {
+    as.data.frame(x)
+  }))
+  rlinks$id <- rec$getId()
+  linkinfo <- bind_rows(
+    linkinfo,
+    rlinks
+  )
 
   # 3. Check available files on the record
   rec$listFiles(pretty = TRUE)
@@ -82,3 +105,11 @@ for (id in ids) {
     }
   }
 }
+write_csv(
+  recinfo,
+  here::here("data", "metadata", "zenodo-record-information.csv")
+)
+write_csv(
+  linkinfo,
+  here::here("data", "metadata", "zenodo-links-information.csv")
+)

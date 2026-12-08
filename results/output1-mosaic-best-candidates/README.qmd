@@ -19,6 +19,7 @@ library(purrr)
 library(knitr)
 library(jsonlite)
 library(here)
+library(stringr)
 
 out_dir <- here::here("results", "output1-mosaic-best-candidates")
 
@@ -36,109 +37,17 @@ efg_lut <- read_csv(
   file.path(out_dir, "IUCN-GET-pixel-lookup.csv"),
   show_col_types = FALSE
 )
-
-r_target <- rast(file.path(out_dir, "ATEM-best-candidates.tif"))
-
-# Spatial grid statistics
-crs_info <- crs(r_target, describe = TRUE)
-crs_label <- sprintf(
-  "%s (%s:%s)",
-  crs_info$name[1],
-  crs_info$authority[1],
-  crs_info$code[1]
-)
-res_xy <- res(r_target)
-pixel_km2 <- prod(res_xy) / 1e6
-pixel_ha <- prod(res_xy) / 1e4
-n_rows <- nrow(r_target)
-n_cols <- ncol(r_target)
-n_bands <- nlyr(r_target)
-total_cells <- ncell(r_target)
-ext_bbox <- as.vector(ext(r_target)) # xmin, xmax, ymin, ymax
-
-# Frequency tables from rasters (the target raster is categorical: values are labels)
-freq_target <- as_tibble(freq(r_target)) |>
-  transmute(label = as.character(value), count)
-# freq_supp <- as_tibble(freq(r_supp)) |> select(value, count)
-# memb_minmax <- as.numeric(minmax(r_memb))
-
-mapped_pixels <- sum(freq_target$count)
-nodata_pixels <- total_cells - mapped_pixels
-mapped_area_km2 <- mapped_pixels * pixel_km2
-
-# Source & Target unit statistics
-# # n_total_units <- nrow(xref_tbl)
-# # n_in_list <- sum(xref_tbl$in_pct_list, na.rm = TRUE)
-# # n_not_in_list <- sum(!xref_tbl$in_pct_list, na.rm = TRUE)
-# # n_approved <- sum(xref_tbl$eligible, na.rm = TRUE)
-# # n_decommissioned <- sum(xref_tbl$status == "Decommissioned", na.rm = TRUE)
-# # n_on_map <- (pct_on_map)
-
-# # xref_assigned <- xref_tbl |> filter(!is.na(EFG))
-# # xref_map <- xref_assigned |> filter(on_map)
-# # n_assigned <- nrow(xref_assigned)
-# # n_assigned_map <- nrow(xref_map)
-# # n_map_no_efg <- n_on_map - n_assigned_map
-
-# n_efgs <- nrow(efg_lut)
-# n_realms <- n_distinct(efg_lut$realm_id)
-# n_biomes <- n_distinct(efg_lut$biome_id)
-# round_nr <- unique(na.omit(xref_assigned$round))[1]
-# n_interp <- max(xref_assigned$total_interp, na.rm = TRUE)
-# interp_tbl <- xref_assigned |> count(total_interp, name = "n_pct")
-
-# prop_min <- min(xref_assigned$prop_memb, na.rm = TRUE)
-# prop_max <- max(xref_assigned$prop_memb, na.rm = TRUE)
-# prop_median <- median(xref_assigned$prop_memb, na.rm = TRUE)
-# prop_mean <- mean(xref_assigned$prop_memb, na.rm = TRUE)
-
-# # Supporting interpreter summary (PCTs on the map + pixels + area)
-# supp_units <- xref_map |> count(supporting, name = "n_units")
-
-# supp_summary <- freq_supp |>
-#     rename(supporting = value, pixels = count) |>
-#     full_join(supp_units, by = "supporting") |>
-#     mutate(
-#         n_units = replace_na(n_units, 0L),
-#         pixels = replace_na(pixels, 0),
-#         area_km2 = pixels * pixel_km2,
-#         pct_area = 100 * pixels / mapped_pixels
-#     ) |>
-#     arrange(desc(supporting))
-
-# supp_max_row <- supp_summary |> slice(1)
-
-# # Combine EFG lookup table with pixel counts and mapped area
-# efg_summary_tbl <- efg_lut |>
-#     mutate(label = paste(EFG, efg_name)) |>
-#     left_join(freq_target, by = "label") |>
-#     mutate(
-#         count = replace_na(count, 0),
-#         area_km2 = count * pixel_km2
-#     ) |>
-#     arrange(efg_pixel_value)
-
-# # Data dictionary from datapackage.json (single source of truth)
-# dict_table <- function(resource) {
-#     fields <- resource$schema$fields
-#     tibble(
-#         Column = sprintf("`%s`", map_chr(fields, "name")),
-#         Type = sprintf("`%s`", map_chr(fields, "type")),
-#         Description = map_chr(fields, "description")
-#     ) |>
-#         kable(format = "pipe")
-# }
 ```
 
 # `r zenodo_meta$title`
 
 **Version:** `r zenodo_meta$version`<br/>
 **Release Date:** `r format(Sys.Date(), "%Y-%m-%d")`<br/>
-**Dataset License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (with source spatial data attribution to the NSW State Vegetation Type Map, © State Government of NSW and NSW Department of Climate Change, Energy, the Environment and Water 2020; Creative Commons Attribution 4.0)<br/>
+**Dataset License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (with source spatial data from different sources)<br/>
 **Code License:** MIT<br/>
-**Workflow Repository:** <https://github.com/Ecosystem-Indicators-Workflows/NSWPCT-XREF>
+**Workflow Repository:** `r datapkg$homepage`
 
-> *Note: This `README.md` is dynamically generated from [`README.qmd`](README.qmd) by inspecting the output GeoTIFFs and CSV tables. To update all statistics after regenerating the data, run `quarto render results/output1-best-candidate-raster/README.qmd`.*
+> *Note: This `README.md` is dynamically generated from [`README.qmd`](README.qmd) by inspecting the output GeoTIFFs and CSV tables. To update all statistics after regenerating the data, run `quarto render ./README.qmd`.*
 
 `r zenodo_meta$description`
 
@@ -153,17 +62,17 @@ mapped_area_km2 <- mapped_pixels * pixel_km2
 #| label: authors
 
 data.frame(zenodo_meta$creators) |>
-    mutate(
-        orcidstr = if_else(
-            !is.na(orcid),
-            sprintf(" (ORCID: [%1$s](http://orcid.org/%1$s)) — ", orcid),
-            " — "
-        ),
-        affstr = if_else(!is.na(affiliation), sprintf("*%s*", affiliation), ""),
-        authorstr = sprintf("- **%s**%s%s\n", name, orcidstr, affstr)
-    ) |>
-    pull(authorstr) |>
-    cat()
+  mutate(
+    orcidstr = if_else(
+      !is.na(orcid),
+      sprintf(" (ORCID: [%1$s](http://orcid.org/%1$s)) — ", orcid),
+      " — "
+    ),
+    affstr = if_else(!is.na(affiliation), sprintf("*%s*", affiliation), ""),
+    authorstr = sprintf("- **%s**%s%s\n", name, orcidstr, affstr)
+  ) |>
+  pull(authorstr) |>
+  cat()
 ```
 
 ### Contributors
@@ -173,13 +82,13 @@ data.frame(zenodo_meta$creators) |>
 #| label: contributors
 
 data.frame(zenodo_meta$contributors) |>
-    mutate(
-        # orcidstr = if_else(!is.na(orcid), sprintf(" (ORCID: <%s>) — ", orcid), " — "),
-        affstr = if_else(!is.na(affiliation), sprintf("*%s*", affiliation), ""),
-        authorstr = sprintf("- **%s** %s\n", name, affstr)
-    ) |>
-    pull(authorstr) |>
-    cat()
+  mutate(
+    # orcidstr = if_else(!is.na(orcid), sprintf(" (ORCID: <%s>) — ", orcid), " — "),
+    affstr = if_else(!is.na(affiliation), sprintf("*%s*", affiliation), ""),
+    authorstr = sprintf("- **%s** %s\n", name, affstr)
+  ) |>
+  pull(authorstr) |>
+  cat()
 ```
 
 
@@ -189,6 +98,46 @@ data.frame(zenodo_meta$contributors) |>
 
 Work in progress
 
+### Data provenance
+
+This dataset combines spatial products from the following states and territories:
+
+```{r}
+#| results: asis
+
+recinfo <- read_csv(here::here(
+  "data",
+  "metadata",
+  "zenodo-record-information.csv"
+))
+recinfo |>
+  mutate(
+    short = str_replace(
+      title,
+      " to the IUCN Global Ecosystem Typology: 90m Best-Candidate Spatial Synthesis",
+      ""
+    ) |>
+      str_replace("Cross-referencing ", "")
+  ) |>
+  transmute(
+    text = glue::glue(
+      '- {short} (version {version}, {if_else(published,"published on","draft created on")} {format(created, "%d %b %Y")})\n'
+    )
+  ) |>
+  pull()
+```
+
+```{r}
+xref_tbl |>
+  filter(eligible) |>
+  summarise(
+    `Source units` = n_distinct(source_id),
+    `Target units` = n_distinct(target_id),
+    `Nr of interpreters` = max(total_interp, na.rm = TRUE),
+    .by = c(state, source_class)
+  ) |>
+  knitr::kable()
+```
 ---
 
 ## 2. File Inventory
@@ -198,18 +147,6 @@ Work in progress
 ---
 
 ## 3. Spatial Specifications
-
-Spatial grid for the Geotiff file:
-
-| Property | Value |
-|---|---|
-| **Coordinate Reference System (CRS)** | ``r crs_label`` |
-| **Spatial Resolution** | ``r sprintf("%g m × %g m", res_xy[1], res_xy[2])`` (``r sprintf("%.4f km²", pixel_km2)`` / ``r sprintf("%.2f ha", pixel_ha)`` per pixel) |
-| **Grid Dimensions** | ``r sprintf("%d rows × %d columns × %d band", n_rows, n_cols, n_bands)`` (``r format(total_cells, big.mark = ",")`` total grid cells) |
-| **Mapped Pixels** | ``r format(mapped_pixels, big.mark = ",")`` valid pixels (``r sprintf("%s km²", format(round(mapped_area_km2, 2), big.mark = ",", nsmall = 2))`` total mapped area) |
-| **NoData (`NA`) Pixels** | ``r format(nodata_pixels, big.mark = ",")`` pixels (outside the SVTM extent, *Not classified*, and PCTs without a cross-reference) |
-| **Bounding Box (`xmin, xmax, ymin, ymax`)** | ``r sprintf("%.0f, %.0f, %.0f, %.0f", ext_bbox[1], ext_bbox[2], ext_bbox[3], ext_bbox[4])`` (meters, `r paste0(crs_info$authority[1], ":", crs_info$code[1])`) |
-
 
 ---
 
