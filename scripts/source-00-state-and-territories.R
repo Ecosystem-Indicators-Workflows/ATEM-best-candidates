@@ -1,14 +1,49 @@
+## source-00-state-and-territories.R
+## Purpose: download each state and territory XREF output (best candidate EFG
+## raster and table) from Zenodo, as inputs for the ATEM mosaic.
+
+## INPUTS
+##   Zenodo depositions listed in `ids` (record id per state/territory):
+##     WA, NSW, TAS, NT, QLD, ACT (embargoed drafts are fine)
+##   ZENODO_TOKEN in ~/.Renviron, with access to those depositions
+
+## WHAT IT DOES
+##   For each record id: lists its files and downloads them into a folder
+##   named after the record's concept id; files already there are skipped
+
+## OUTPUTS (data/source-data/, not tracked by git)
+##   id<concept id>/<STATE>-xref-target.tiff   best candidate EFG raster
+##   id<concept id>/*best-candidate.csv        best candidate EFG table
+##   id<concept id>/...                        other files of the record
+
+## HOW TO RUN
+##   Rscript scripts/source-00-state-and-territories.R
+##   then: bash scripts/workflow-01-ATEM-mosaic.sh
+
 library(zen4R)
 library(here)
 library(httr)
+
+# Paths and config
 output_dir <- here::here("data/source-data")
+token_var <- "ZENODO_TOKEN"
+
+# this works, but all depositions need to have a valid draft
+ids <- c(
+  WA = "24207312",
+  NSW = "24398850",
+  TAS = "24034201",
+  NT = "24462545",
+  QLD = "24522285"
+  # ACT = "" # TODO: ACT-XREF Zenodo record id
+)
+
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 # If files are public, this should work
 ## download_zenodo('https://doi.org/10.5281/zenodo.24398850', path = output_dir)
 
 readRenviron("~/.Renviron")
-token_var <- "ZENODO_TOKEN"
 token <- Sys.getenv(token_var)
 if (!nzchar(token)) {
   stop(
@@ -33,14 +68,6 @@ zenodo <- ZenodoManager$new(
 #   exact = TRUE
 # )
 
-# this works, but all depositions need to have a valid draft
-ids <- c(
-  WA = "24207312",
-  NSW = "24398850",
-  TAS = "24034201",
-  NT = "24462545",
-  QLD = "24522285"
-)
 for (id in ids) {
   rec <- zenodo$getDepositionById(id)
 
