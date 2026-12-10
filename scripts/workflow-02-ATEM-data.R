@@ -6,8 +6,8 @@
 ##   data/source-data/id*/*best-candidate.csv   one per state/territory
 ##     (TAS, WA, NSW, NT, QLD by position; ACT by file name)
 ##   results/output1-mosaic-best-candidates/ATEM-best-candidates-mosaic.tif
-##     (from workflow-01-ATEM-mosaic.sh)
-##   GRASS 8.5 (for fasterRaster), geco EFG pixel values and colours
+##     (from workflow-01-ATEM-mosaic.R or workflow-01-ATEM-mosaic.sh)
+##   terra, geco EFG pixel values and colours
 
 ## WHAT IT DOES
 ##   1. reads each best candidate table into one table (best_AUS) and prints
