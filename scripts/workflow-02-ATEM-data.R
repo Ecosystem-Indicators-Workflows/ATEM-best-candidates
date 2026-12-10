@@ -1,3 +1,31 @@
+## workflow-02-ATEM-data.R
+## Purpose: best candidate EFG table for Australia (all states and territories)
+## and the styled ATEM raster (colour table, QGIS style, attribute table).
+
+## INPUTS
+##   data/source-data/id*/*best-candidate.csv   one per state/territory
+##     (TAS, WA, NSW, NT, QLD by position; ACT by file name)
+##   results/output1-mosaic-best-candidates/ATEM-best-candidates-mosaic.tif
+##     (from workflow-01-ATEM-mosaic.sh)
+##   GRASS 8.5 (for fasterRaster), geco EFG pixel values and colours
+
+## WHAT IT DOES
+##   1. reads each best candidate table into one table (best_AUS) and prints
+##      EFG counts per state and the support summary
+##      ACT has no `eligible` column: "Modified or derived" units are not eligible
+##   2. counts pixels per EFG in the mosaic
+##   3. writes the EFG pixel lookup, colour table, QGIS style, styled raster
+##      and value attribute table
+
+## OUTPUTS (results/output1-mosaic-best-candidates/)
+##   IUCN-GET-pixel-lookup.csv          EFGs, pixel value, count, colour
+##   ATEM-best-candidates.tif           styled raster (INT1U)
+##   ATEM-best-candidates.clr / .qml    colour table / QGIS style
+##   ATEM-best-candidates.tif.vat.dbf   value attribute table
+
+## HOW TO RUN (from the repo root)
+##   Rscript scripts/workflow-02-ATEM-data.R
+
 library(terra)
 library(here)
 library(geco)
@@ -6,14 +34,35 @@ library(readr)
 library(tidyr)
 library(fasterRaster)
 
-grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS
+# Paths and config
+# grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS, GRASS.app
+grassDir <- "/Users/ecocommons/micromamba/envs/grass/grass85" # Mac OS, conda-forge GRASS
+gisdata_dir <- here::here("data/source-data")
+out_dir <- here::here("results/output1-mosaic-best-candidates")
+
+output_files <- c(
+  "ATEM-best-candidates-mosaic.tif",
+  "IUCN-GET-pixel-lookup.csv",
+  "ATEM-best-candidates.clr",
+  "ATEM-best-candidates.qml",
+  "ATEM-best-candidates.tif",
+  "ATEM-best-candidates.tif.vat.dbf"
+)
+output_files <- file.path(out_dir, output_files)
+names(output_files) <- c(
+  "mosaic_tiff",
+  "efg_lookup_table",
+  "target_clr_table",
+  "target_qml_style",
+  "target_tiff",
+  "target_vat"
+)
+
 faster(grassDir = grassDir)
 
 #| label: Custom functions and options
 source(here::here("scripts", "functions.R"))
 
-gisdata_dir <- here::here("data/source-data")
-out_dir <- here::here("results/output1-mosaic-best-candidates")
 if (!dir.exists(out_dir)) {
   dir.create(out_dir, recursive = TRUE)
 }
@@ -104,7 +153,26 @@ best_QLD <- read_csv(best_tbls[5]) |>
     supporting
   )
 
-best_AUS <- bind_rows(best_NSW, best_NT, best_QLD, best_TAS, best_WA)
+# ACT: file picked by name; no `eligible` column, so units classed only as
+# "Modified or derived" are not eligible (ACT-XREF #26)
+best_ACT <- grep("ACT-xref-best-candidate.csv", best_tbls, value = TRUE) |>
+  read_csv() |>
+  transmute(
+    state = "ACT",
+    source_class = "Vegetation community",
+    source_id = umcID,
+    source_desc = vegCommunity,
+    eligible = class != "Modified or derived",
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+
+best_AUS <- bind_rows(best_ACT, best_NSW, best_NT, best_QLD, best_TAS, best_WA)
 
 
 best_AUS |>
@@ -126,24 +194,6 @@ best_AUS |>
   ) |>
   arrange(desc(support))
 
-
-output_files <- c(
-  "ATEM-best-candidates-mosaic.tif",
-  "IUCN-GET-pixel-lookup.csv",
-  "ATEM-best-candidates.clr",
-  "ATEM-best-candidates.qml",
-  "ATEM-best-candidates.tif",
-  "ATEM-best-candidates.tif.vat.dbf"
-)
-output_files <- file.path(out_dir, output_files)
-names(output_files) <- c(
-  "mosaic_tiff",
-  "efg_lookup_table",
-  "target_clr_table",
-  "target_qml_style",
-  "target_tiff",
-  "target_vat"
-)
 
 ## fast from fasterRaster
 target_raster <- fast(output_files["mosaic_tiff"])
