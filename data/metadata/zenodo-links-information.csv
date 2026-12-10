@@ -1,0 +1,46 @@
+identifier,scheme,relation_type.id,relation_type.title.de,relation_type.title.en,resource_type.id,resource_type.title.de,resource_type.title.en,id
+10.1038/s41586-022-05318-4,doi,cites,Zitiert,Cites,publication-article,Zeitschriftenartikel,Journal article,24207312
+10.2305/CPPC6126,doi,cites,Zitiert,Cites,publication-book,Buch,Book,24207312
+https://w3id.org/iucn-get/IUCNEcosystemTypology,url,cites,Zitiert,Cites,other,Sonstige,Other,24207312
+https://github.com/Ecosystem-Indicators-Workflows/WAVSA-XREF,url,isderivedfrom,Wird abgeleitet von,Is derived from,software,Software,Software,24207312
+https://catalogue.data.wa.gov.au/en/dataset/pre-european-dpird-006,url,isderivedfrom,Wird abgeleitet von,Is derived from,dataset,Datensatz,Dataset,24207312
+10.1038/s41586-022-05318-4,doi,cites,Zitiert,Cites,publication-article,Zeitschriftenartikel,Journal article,24398850
+10.2305/CPPC6126,doi,cites,Zitiert,Cites,publication-book,Buch,Book,24398850
+https://w3id.org/iucn-get/IUCNEcosystemTypology,url,cites,Zitiert,Cites,other,Sonstige,Other,24398850
+https://github.com/Ecosystem-Indicators-Workflows/NSWPCT-XREF,url,isderivedfrom,Wird abgeleitet von,Is derived from,software,Software,Software,24398850
+https://datasets.seed.nsw.gov.au/dataset/nsw-state-vegetation-type-map,url,isderivedfrom,Wird abgeleitet von,Is derived from,dataset,Datensatz,Dataset,24398850
+https://www.environment.nsw.gov.au/publications/bionet-plant-community-type-data,url,isderivedfrom,Wird abgeleitet von,Is derived from,dataset,Datensatz,Dataset,24398850
+10.1038/s41586-022-05318-4,doi,cites,Zitiert,Cites,publication-article,Zeitschriftenartikel,Journal article,24034201
+10.2305/CPPC6126,doi,cites,Zitiert,Cites,publication-book,Buch,Book,24034201
+https://listdata.thelist.tas.gov.au/opendata/data/LIST_TASVEG_50_STATEWIDE.zip,url,isderivedfrom,Wird abgeleitet von,Is derived from,dataset,Datensatz,Dataset,24034201
+https://github.com/Ecosystem-Indicators-Workflows/TASVEG-XREF,url,isderivedfrom,Wird abgeleitet von,Is derived from,software,Software,Software,24034201
+https://w3id.org/iucn-get/IUCNEcosystemTypology,url,cites,Zitiert,Cites,other,Sonstige,Other,24034201
+10.1038/s41586-022-05318-4,doi,cites,Zitiert,Cites,publication-article,Zeitschriftenartikel,Journal article,24462545
+10.2305/CPPC6126,doi,cites,Zitiert,Cites,publication-book,Buch,Book,24462545
+https://w3id.org/iucn-get/IUCNEcosystemTypology,url,cites,Zitiert,Cites,other,Sonstige,Other,24462545
+https://github.com/Ecosystem-Indicators-Workflows/VSNT-XREF,url,isderivedfrom,Wird abgeleitet von,Is derived from,software,Software,Software,24462545
+https://ftp-dlrm.nt.gov.au/main.html?download&weblink=e78bd012813d86c84c37681c72021704&realfilename=VegResources_ntveg_1M.zip,url,isderivedfrom,Wird abgeleitet von,Is derived from,dataset,Datensatz,Dataset,24462545
+urn:anzlic:dataset:ANZNT0001000081,urn,isderivedfrom,Wird abgeleitet von,Is derived from,dataset,Datensatz,Dataset,24462545
+10.1038/s41586-022-05318-4,doi,cites,Zitiert,Cites,publication-article,Zeitschriftenartikel,Journal article,24522285
+10.2305/CPPC6126,doi,cites,Zitiert,Cites,publication-book,Buch,Book,24522285
+https://w3id.org/iucn-get/IUCNEcosystemTypology,url,cites,Zitiert,Cites,other,Sonstige,Other,24522285
+https://github.com/Ecosystem-Indicators-Workflows/QLDREDD-XREFF,url,isderivedfrom,Wird abgeleitet von,Is derived from,software,Software,Software,24522285
+https://qldspatial.information.qld.gov.au/catalogue/custom/viewMetadataDetails.page?uuid=%7B22E1BC4E-BDFA-470A-AED8-04F38B4FCFC3%7D,url,isderivedfrom,Wird abgeleitet von,Is derived from,dataset,Datensatz,Dataset,24522285
+10.1038/s41586-022-05318-4,doi,cites,Zitiert,Cites,publication-article,Zeitschriftenartikel,Journal article,24603462
+10.2305/CPPC6126,doi,cites,Zitiert,Cites,publication-book,Buch,Book,24603462
+https://w3id.org/iucn-get/IUCNEcosystemTypology,url,cites,Zitiert,Cites,other,Sonstige,Other,24603462
+https://github.com/Ecosystem-Indicators-Workflows/SAPEVEG-XREF,url,isderivedfrom,Wird abgeleitet von,Is derived from,software,Software,Software,24603462
+https://data.sa.gov.au/data/dataset/pre-european-vegetation,url,isderivedfrom,Wird abgeleitet von,Is derived from,dataset,Datensatz,Dataset,24603462
+10.1038/s41586-022-05318-4,doi,cites,Zitiert,Cites,publication-article,Zeitschriftenartikel,Journal article,24603390
+10.2305/CPPC6126,doi,cites,Zitiert,Cites,publication-book,Buch,Book,24603390
+https://w3id.org/iucn-get/IUCNEcosystemTypology,url,cites,Zitiert,Cites,other,Sonstige,Other,24603390
+https://github.com/Ecosystem-Indicators-Workflows/SAPEVEG-XREF,url,isderivedfrom,Wird abgeleitet von,Is derived from,software,Software,Software,24603390
+10.1038/s41586-022-05318-4,doi,cites,Zitiert,Cites,publication-article,Zeitschriftenartikel,Journal article,24660477
+10.2305/CPPC6126,doi,cites,Zitiert,Cites,publication-book,Buch,Book,24660477
+https://w3id.org/iucn-get/IUCNEcosystemTypology,url,cites,Zitiert,Cites,other,Sonstige,Other,24660477
+https://github.com/Ecosystem-Indicators-Workflows/VICEVC-XREF,url,isderivedfrom,Wird abgeleitet von,Is derived from,software,Software,Software,24660477
+10.1038/s41586-022-05318-4,doi,cites,Zitiert,Cites,publication-article,Zeitschriftenartikel,Journal article,25033823
+10.2305/CPPC6126,doi,cites,Zitiert,Cites,publication-book,Buch,Book,25033823
+https://w3id.org/iucn-get/IUCNEcosystemTypology,url,cites,Zitiert,Cites,other,Sonstige,Other,25033823
+https://github.com/Ecosystem-Indicators-Workflows/ACT-XREF,url,isderivedfrom,Wird abgeleitet von,Is derived from,software,Software,Software,25033823
+https://actmapi-actgov.opendata.arcgis.com/,url,isderivedfrom,Wird abgeleitet von,Is derived from,dataset,Datensatz,Dataset,25033823

@@ -26,16 +26,16 @@ out_dir <- here::here("results", "output1-mosaic-best-candidates")
 # Load metadata, CSV tables, and GeoTIFF rasters
 zenodo_meta <- fromJSON(file.path(out_dir, ".zenodo.json"))
 datapkg <- fromJSON(
-  file.path(out_dir, "datapackage.json"),
-  simplifyVector = FALSE
+    file.path(out_dir, "datapackage.json"),
+    simplifyVector = FALSE
 )
 xref_tbl <- read_csv(
-  file.path(out_dir, "ATEM-best-candidates-table.csv"),
-  show_col_types = FALSE
+    file.path(out_dir, "ATEM-best-candidates-table.csv"),
+    show_col_types = FALSE
 )
 efg_lut <- read_csv(
-  file.path(out_dir, "IUCN-GET-pixel-lookup.csv"),
-  show_col_types = FALSE
+    file.path(out_dir, "IUCN-GET-pixel-lookup.csv"),
+    show_col_types = FALSE
 )
 ```
 
@@ -62,17 +62,17 @@ efg_lut <- read_csv(
 #| label: authors
 
 data.frame(zenodo_meta$creators) |>
-  mutate(
-    orcidstr = if_else(
-      !is.na(orcid),
-      sprintf(" (ORCID: [%1$s](http://orcid.org/%1$s)) — ", orcid),
-      " — "
-    ),
-    affstr = if_else(!is.na(affiliation), sprintf("*%s*", affiliation), ""),
-    authorstr = sprintf("- **%s**%s%s\n", name, orcidstr, affstr)
-  ) |>
-  pull(authorstr) |>
-  cat()
+    mutate(
+        orcidstr = if_else(
+            !is.na(orcid),
+            sprintf(" (ORCID: [%1$s](http://orcid.org/%1$s)) — ", orcid),
+            " — "
+        ),
+        affstr = if_else(!is.na(affiliation), sprintf("*%s*", affiliation), ""),
+        authorstr = sprintf("- **%s**%s%s\n", name, orcidstr, affstr)
+    ) |>
+    pull(authorstr) |>
+    cat()
 ```
 
 ### Contributors
@@ -82,13 +82,13 @@ data.frame(zenodo_meta$creators) |>
 #| label: contributors
 
 data.frame(zenodo_meta$contributors) |>
-  mutate(
-    # orcidstr = if_else(!is.na(orcid), sprintf(" (ORCID: <%s>) — ", orcid), " — "),
-    affstr = if_else(!is.na(affiliation), sprintf("*%s*", affiliation), ""),
-    authorstr = sprintf("- **%s** %s\n", name, affstr)
-  ) |>
-  pull(authorstr) |>
-  cat()
+    mutate(
+        # orcidstr = if_else(!is.na(orcid), sprintf(" (ORCID: <%s>) — ", orcid), " — "),
+        affstr = if_else(!is.na(affiliation), sprintf("*%s*", affiliation), ""),
+        authorstr = sprintf("- **%s** %s\n", name, affstr)
+    ) |>
+    pull(authorstr) |>
+    cat()
 ```
 
 
@@ -106,38 +106,39 @@ This dataset combines spatial products from the following states and territories
 #| results: asis
 
 recinfo <- read_csv(here::here(
-  "data",
-  "metadata",
-  "zenodo-record-information.csv"
+    "data",
+    "metadata",
+    "zenodo-record-information.csv"
 ))
 recinfo |>
-  mutate(
-    short = str_replace(
-      title,
-      " to the IUCN Global Ecosystem Typology: 90m Best-Candidate Spatial Synthesis",
-      ""
+    mutate(
+        short = str_replace(
+            title,
+            " to the IUCN Global Ecosystem Typology: 90m Best-Candidate Spatial Synthesis",
+            ""
+        ) |>
+            str_replace("Cross-referencing ", "")
     ) |>
-      str_replace("Cross-referencing ", "")
-  ) |>
-  transmute(
-    text = glue::glue(
-      '- {short} (version {version}, {if_else(published,"published on","draft created on")} {format(created, "%d %b %Y")})\n'
-    )
-  ) |>
-  pull()
+    transmute(
+        text = glue::glue(
+            '- {short} (version {version}, {if_else(published,"published on","draft created on")} {format(created, "%d %b %Y")})\n'
+        )
+    ) |>
+    pull()
 ```
 
 ```{r}
 xref_tbl |>
-  filter(eligible) |>
-  summarise(
-    `Source units` = n_distinct(source_id),
-    `Target units` = n_distinct(target_id),
-    `Nr of interpreters` = max(total_interp, na.rm = TRUE),
-    .by = c(state, source_class)
-  ) |>
-  knitr::kable()
+    filter(eligible) |>
+    summarise(
+        `Source units` = n_distinct(source_id),
+        `Target units` = n_distinct(target_id),
+        `Nr of interpreters` = max(total_interp, na.rm = TRUE),
+        .by = c(state, source_class)
+    ) |>
+    knitr::kable()
 ```
+
 ---
 
 ## 2. File Inventory
