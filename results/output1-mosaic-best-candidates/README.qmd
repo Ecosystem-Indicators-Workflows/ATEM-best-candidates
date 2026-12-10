@@ -117,6 +117,7 @@ recinfo |>
             " to the IUCN Global Ecosystem Typology: 90m Best-Candidate Spatial Synthesis",
             ""
         ) |>
+            str_replace(" to the IUCN Global Ecosystem Typology: 90 m best-candidate spatial synthesis", "") |>
             str_replace("Cross-referencing ", "")
     ) |>
     transmute(
