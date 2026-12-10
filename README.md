@@ -125,5 +125,5 @@ other case-study specific references.
 
 ![FAIR scores per question](fair/fair-scores.png)
 
-<sub>Updated 2026-12-10 from commit `57f7010` by `.fair/fair_check.R`. Edit `.fair/fair-checklist.yml`, not this block.</sub>
+<sub>Updated 2026-12-10 from commit `2dfdd55` by `.fair/fair_check.R`. Edit `.fair/fair-checklist.yml`, not this block.</sub>
 <!-- FAIR:END -->
