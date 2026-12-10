@@ -21,11 +21,18 @@
 ##   ATEM-best-candidates-mosaic.tif     mosaic (COG)
 
 ## HOW TO RUN (from the repo root)
+##   Ensure that the Zenodo token is set in $HOME/.Renviron, e.g.:
+##   ZENODO_TOKEN=12345678-1234-1234-123 otherwise the script will fail
+##   Run chmod +x scripts/workflow-01-ATEM-mosaic.sh to make it executable, then run:
 ##   bash scripts/workflow-01-ATEM-mosaic.sh
 ##   then: Rscript scripts/workflow-02-ATEM-data.R
 
 # Paths and config
 # epsg_code <- "EPSG:9473" # Australian Albers
+
+ZENODO_TOKEN=$(sed -n 's/^ZENODO_TOKEN=//p' "$HOME/.Renviron")
+export ZENODO_TOKEN
+echo $ZENODO_TOKEN
 
 INPUT_DIR=data/source-data/
 ACT_DIR=$INPUT_DIR/idACT_CONCEPT_ID # TODO: id + ACT-XREF Zenodo concept id
