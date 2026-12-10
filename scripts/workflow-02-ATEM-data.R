@@ -32,11 +32,8 @@ library(geco)
 library(dplyr)
 library(readr)
 library(tidyr)
-library(fasterRaster)
 
 # Paths and config
-# grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS, GRASS.app
-grassDir <- "/Users/ecocommons/micromamba/envs/grass/grass85" # Mac OS, conda-forge GRASS
 gisdata_dir <- here::here("data/source-data")
 out_dir <- here::here("results/output1-mosaic-best-candidates")
 
@@ -57,8 +54,6 @@ names(output_files) <- c(
   "target_tiff",
   "target_vat"
 )
-
-faster(grassDir = grassDir)
 
 #| label: Custom functions and options
 source(here::here("scripts", "functions.R"))
@@ -155,24 +150,25 @@ best_QLD <- read_csv(best_tbls[5]) |>
 
 # ACT: file picked by name; no `eligible` column, so units classed only as
 # "Modified or derived" are not eligible (ACT-XREF #26)
-best_ACT <- grep("ACT-xref-best-candidate.csv", best_tbls, value = TRUE) |>
-  read_csv() |>
-  transmute(
-    state = "ACT",
-    source_class = "Vegetation community",
-    source_id = umcID,
-    source_desc = vegCommunity,
-    eligible = class != "Modified or derived",
-    target_id = EFG,
-    target_desc = efg_name,
-    round,
-    total_interp,
-    prop_memb,
-    total_memb,
-    supporting
-  )
+# best_ACT <- grep("ACT-xref-best-candidate.csv", best_tbls, value = TRUE) |>
+#   read_csv() |>
+#   transmute(
+#     state = "ACT",
+#     source_class = "Vegetation community",
+#     source_id = umcID,
+#     source_desc = vegCommunity,
+#     eligible = class != "Modified or derived",
+#     target_id = EFG,
+#     target_desc = efg_name,
+#     round,
+#     total_interp,
+#     prop_memb,
+#     total_memb,
+#     supporting
+#   )
 
-best_AUS <- bind_rows(best_ACT, best_NSW, best_NT, best_QLD, best_TAS, best_WA)
+best_AUS <- bind_rows(#best_ACT, 
+  best_NSW, best_NT, best_QLD, best_TAS, best_WA)
 
 
 best_AUS |>
@@ -195,15 +191,11 @@ best_AUS |>
   arrange(desc(support))
 
 
-## fast from fasterRaster
-target_raster <- fast(output_files["mosaic_tiff"])
+target_raster <- terra::rast(output_files[["mosaic_tiff"]])
 
 
-pixel_counts <- freq(target_raster)
-print(pixel_counts) # data.table object
-
-
-pixel_counts$Value <- as.numeric(as.character(pixel_counts$Value))
+pixel_counts <- terra::freq(target_raster, bylayer = FALSE)
+print(pixel_counts)
 
 t5_6_info <- tibble(
   EFG = "T5.6",
