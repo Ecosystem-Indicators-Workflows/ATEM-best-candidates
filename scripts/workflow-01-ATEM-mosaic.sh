@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 ## workflow-01-ATEM-mosaic.sh
 ## Purpose: mosaic the state and territory best candidate EFG rasters into one
 ## Australian raster (ATEM), in EPSG:9473 at 90 m.
