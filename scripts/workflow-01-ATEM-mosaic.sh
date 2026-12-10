@@ -32,7 +32,6 @@
 
 ZENODO_TOKEN=$(sed -n 's/^ZENODO_TOKEN=//p' "$HOME/.Renviron")
 export ZENODO_TOKEN
-echo $ZENODO_TOKEN
 
 INPUT_DIR=data/source-data/
 ACT_DIR=$INPUT_DIR/idACT_CONCEPT_ID # TODO: id + ACT-XREF Zenodo concept id
