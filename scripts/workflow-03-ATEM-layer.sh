@@ -1,4 +1,4 @@
-SRC_PRE=results/output1-mosaic-best-candidates/ATEM-best-candidates-mosaic.tif
+SRC_PRE=results/output1-mosaic-best-candidates/ATEM-best-candidates-mosaic.tiff
 SCR_LUL=$HOME/proyectos/EIW/ALUM-XREF/results/output1-landuse-overlay/ALUM-xref-target.tiff
 # TGT_PRE=results/preliminaries/NSWPCT-xref-target.tiff
 TGT_LUL=results/output2-ATEM-extant/ALUM-xref-target-ATEM.tiff

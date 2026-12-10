@@ -51,7 +51,7 @@ gisdata2_dir <- here::here("results/output1-mosaic-best-candidates")
 
 input_files <- c(
   alum_tif = file.path(out_dir, "ALUM-xref-target-ATEM.tiff"),
-  mosaic_tif = file.path(gisdata2_dir, "ATEM-best-candidates-mosaic.tif")
+  mosaic_tif = file.path(gisdata2_dir, "ATEM-best-candidates-mosaic.tiff")
 )
 
 
