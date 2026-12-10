@@ -35,7 +35,8 @@ library(tidyr)
 library(fasterRaster)
 
 # Paths and config
-grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS
+# grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS, GRASS.app
+grassDir <- "/Users/ecocommons/micromamba/envs/grass/grass85" # Mac OS, conda-forge GRASS
 gisdata_dir <- here::here("data/source-data")
 out_dir <- here::here("results/output1-mosaic-best-candidates")
 

@@ -66,3 +66,7 @@ coverage.xml
 air.toml
 .vscode
 .venv
+
+# Secrets: Zenodo tokens and other keys
+.Renviron
+.env
