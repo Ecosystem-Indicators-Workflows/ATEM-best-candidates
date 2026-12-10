@@ -22,12 +22,12 @@ if (!dir.exists(out_dir)) {
 input_files <- list.files(gisdata_dir, recursive = TRUE, full.names = TRUE)
 output_files <- c(
   "ATEM-best-candidates-table.csv",
-  "ATEM-best-candidates-mosaic.tif",
+  "ATEM-best-candidates-mosaic.tiff",
   "IUCN-GET-pixel-lookup.csv",
   "ATEM-best-candidates.clr",
   "ATEM-best-candidates.qml",
-  "ATEM-best-candidates.tif",
-  "ATEM-best-candidates.tif.vat.dbf"
+  "ATEM-best-candidates.tiff",
+  "ATEM-best-candidates.tiff.vat.dbf"
 )
 output_files <- file.path(out_dir, output_files)
 names(output_files) <- c(
@@ -39,6 +39,8 @@ names(output_files) <- c(
   "target_tiff",
   "target_vat"
 )
+
+
 best_tbls <- grep("best-candidate.csv", input_files, value = TRUE)
 
 
@@ -172,6 +174,24 @@ best_VIC <- read_csv(best_tbls[8]) |>
     total_memb,
     supporting
   )
+
+
+best_ACT <- read_csv(best_tbls[9]) |>
+  transmute(
+    state = "ACT",
+    source_class = "Vegetation community",
+    source_id = umcID,
+    source_desc = vegCommunity,
+    eligible = class != "Modified or derived",
+    target_id = EFG,
+    target_desc = efg_name,
+    round,
+    total_interp,
+    prop_memb,
+    total_memb,
+    supporting
+  )
+
 best_AUS <- bind_rows(
   best_NSW,
   best_NT,
@@ -180,7 +200,8 @@ best_AUS <- bind_rows(
   best_WA,
   best_SA1,
   best_SA2,
-  best_VIC
+  best_VIC,
+  best_ACT
 )
 
 write_csv(best_AUS, file = output_files["best_tbl_file"])
@@ -215,7 +236,7 @@ exclude_pixels <- efg_info |>
   pull(efg_pixel_value)
 
 ## fast from fasterRaster
-mosaic_raster <- fast(output_files["mosaic_tiff"])
+mosaic_raster <- fast(output_files["mosaic_tiff"], rastOrVect = "rast")
 
 mask_raster <- mosaic_raster %in% exclude_pixels
 

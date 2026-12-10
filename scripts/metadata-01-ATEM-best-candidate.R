@@ -50,10 +50,10 @@ datapkg_out <- here::here(out_dir, "datapackage.json")
 input_filenames <- c(
   efg_lookup_file = "IUCN-GET-pixel-lookup.csv",
   best_tbl_file = "ATEM-best-candidates-table.csv",
-  xref_tiff_file = "ATEM-best-candidates.tif",
+  xref_tiff_file = "ATEM-best-candidates.tiff",
   xref_clr_file = "ATEM-best-candidates.clr",
-  xref_aux_file = "ATEM-best-candidates.tif.aux.xml",
-  xref_vat_file = "ATEM-best-candidates.tif.vat.dbf",
+  xref_aux_file = "ATEM-best-candidates.tiff.aux.xml",
+  xref_vat_file = "ATEM-best-candidates.tiff.vat.dbf",
   xref_qml_file = "ATEM-best-candidates.qml"
 )
 input_files <- here::here(out_dir, input_filenames)

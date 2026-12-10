@@ -1,6 +1,8 @@
 library(zen4R)
 library(here)
 library(httr)
+library(dplyr)
+library(readr)
 output_dir <- here::here("data/source-data")
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -42,7 +44,8 @@ ids <- c(
   QLD = "24522285",
   SA1 = "24603462",
   SA2 = "24603390",
-  VIC = "24660477"
+  VIC = "24660477",
+  ACT = "25033823"
 )
 linkinfo <- recinfo <- tibble()
 for (id in ids) {

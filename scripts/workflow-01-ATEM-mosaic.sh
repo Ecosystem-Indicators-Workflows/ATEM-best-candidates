@@ -18,7 +18,9 @@ gdal pipeline ! read $INPUT_DIR/id24603461/PE-xref-target.tiff ! reproject --dst
 
 gdal pipeline ! read $INPUT_DIR/id24660476/VIC_EVCveg-xref-target.tiff ! reproject --dst-crs EPSG:9473 --resampling nearest --resolution 90,90 ! write $WORK_DIR/VIC_EVCveg-xref-target.tiff --overwrite
 
-gdal raster mosaic --output-format COG --overwrite $WORK_DIR/RCL-xref-target.tiff $INPUT_DIR/id24207311/DPIRD-xref-target.tiff $WORK_DIR/VIC_EVCveg-xref-target.tiff $WORK_DIR/NTVEG-xref-target.tiff $WORK_DIR/NSWPCT-xref-target.tiff $INPUT_DIR/id24522284/REDD-xref-target.tiff  $WORK_DIR/PE-xref-target.tiff $WORK_DIR/TASVEG-xref-target.tiff $WORK_DIR/ATEM-best-candidates-mosaic.tif 
+gdal pipeline ! read $INPUT_DIR/id25033822/ACT-xref-target.tiff ! reproject --dst-crs EPSG:9473 --resampling nearest --resolution 90,90 ! write $WORK_DIR/ACT-xref-target.tiff --overwrite
+
+gdal raster mosaic --output-format COG --overwrite $WORK_DIR/RCL-xref-target.tiff $INPUT_DIR/id24207311/DPIRD-xref-target.tiff $WORK_DIR/VIC_EVCveg-xref-target.tiff $WORK_DIR/NTVEG-xref-target.tiff $WORK_DIR/NSWPCT-xref-target.tiff $INPUT_DIR/id24522284/REDD-xref-target.tiff  $WORK_DIR/PE-xref-target.tiff $WORK_DIR/ACT-xref-target.tiff $WORK_DIR/TASVEG-xref-target.tiff $WORK_DIR/ATEM-best-candidates-mosaic.tiff 
 
     #  \
     #  \
