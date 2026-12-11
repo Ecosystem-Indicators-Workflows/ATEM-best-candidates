@@ -48,6 +48,65 @@ ids <- c(
   ACT = "25033823"
 )
 linkinfo <- recinfo <- tibble()
+
+file_matches_metadata <- function(path, expected_size, expected_checksum) {
+  if (!file.exists(path)) {
+    return(FALSE)
+  }
+
+  actual_size <- file.info(path)$size
+  if (!is.na(expected_size) && actual_size != expected_size) {
+    return(FALSE)
+  }
+
+  if (!is.null(expected_checksum) && nzchar(expected_checksum)) {
+    expected_checksum <- sub(
+      "^md5:",
+      "",
+      expected_checksum,
+      ignore.case = TRUE
+    )
+    actual_checksum <- unname(tools::md5sum(path))
+    if (!identical(tolower(actual_checksum), tolower(expected_checksum))) {
+      return(FALSE)
+    }
+  }
+
+  TRUE
+}
+
+download_zenodo_file <- function(url, dest, expected_size, expected_checksum) {
+  tmp <- tempfile(
+    pattern = paste0(".", basename(dest), "-"),
+    tmpdir = dirname(dest)
+  )
+  on.exit(unlink(tmp), add = TRUE)
+
+  resp <- GET(
+    url = URLencode(url),
+    add_headers(Authorization = paste("Bearer", token)),
+    write_disk(tmp, overwrite = TRUE)
+  )
+  stop_for_status(resp)
+
+  if (!file_matches_metadata(tmp, expected_size, expected_checksum)) {
+    stop(
+      "Downloaded file failed size or checksum validation: ",
+      dest,
+      call. = FALSE
+    )
+  }
+
+  if (file.exists(dest) && !file.remove(dest)) {
+    stop("Could not replace the incomplete file: ", dest, call. = FALSE)
+  }
+  if (!file.rename(tmp, dest)) {
+    stop("Could not move the validated download into place: ", dest, call. = FALSE)
+  }
+
+  resp
+}
+
 for (id in ids) {
   rec <- zenodo$getDepositionById(id)
 
@@ -93,18 +152,24 @@ for (id in ids) {
     dl_url <- f$links$content %||% f$links$download %||% f$download
     fname <- f$key %||% f$filename
     dest <- file.path(download_dir, basename(fname))
+    expected_size <- suppressWarnings(as.numeric(f$filesize))
+    if (length(expected_size) != 1L || is.na(expected_size)) {
+      expected_size <- NA_real_
+    }
+    expected_checksum <- f$checksum
+    if (is.null(expected_checksum) || is.na(expected_checksum) ||
+        !nzchar(expected_checksum)) {
+      expected_checksum <- NULL
+    }
 
-    if (!file.exists(dest)) {
-      resp <- GET(
-        url = URLencode(dl_url),
-        add_headers(Authorization = paste("Bearer", token)),
-        write_disk(dest, overwrite = FALSE)
-      )
-
-      stop_for_status(resp)
-      message("Downloaded: ", dest)
+    if (file_matches_metadata(dest, expected_size, expected_checksum)) {
+      message("File found and validated: ", dest)
     } else {
-      message("File found: ", dest)
+      if (file.exists(dest)) {
+        message("Existing file is incomplete or invalid; downloading again: ", dest)
+      }
+      download_zenodo_file(dl_url, dest, expected_size, expected_checksum)
+      message("Downloaded: ", dest)
     }
   }
 }
