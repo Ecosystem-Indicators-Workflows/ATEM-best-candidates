@@ -189,6 +189,49 @@ data.frame(zenodo_meta$contributors) |>
 
 Work in progress
 
+
+### Data provenance
+
+This dataset combines spatial products from the following states and territories:
+
+```{r}
+#| results: asis
+
+recinfo <- read_csv(here::here(
+    "data",
+    "metadata",
+    "zenodo-record-information.csv"
+))
+recinfo |>
+    mutate(
+        short = str_replace(
+            title,
+            " to the IUCN Global Ecosystem Typology: 90m Best-Candidate Spatial Synthesis",
+            ""
+        ) |>
+            str_replace(" to the IUCN Global Ecosystem Typology: 90 m best-candidate spatial synthesis", "") |>
+            str_replace("Cross-referencing ", "")
+    ) |>
+    transmute(
+        text = glue::glue(
+            '- {short} (version {version}, {if_else(published,"published on","draft created on")} {format(created, "%d %b %Y")})\n'
+        )
+    ) |>
+    pull()
+```
+
+```{r}
+xref_tbl |>
+    filter(eligible) |>
+    summarise(
+        `Source units` = n_distinct(source_id),
+        `Target units` = n_distinct(target_id),
+        `Nr of interpreters` = max(total_interp, na.rm = TRUE),
+        .by = c(state, source_class)
+    ) |>
+    knitr::kable()
+```
+
 ---
 
 ## 2. File Inventory

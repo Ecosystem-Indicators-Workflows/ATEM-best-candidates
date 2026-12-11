@@ -204,4 +204,22 @@ vat_data <- efg_lookup_tbl |>
 library(foreign)
 write.dbf(vat_data, file = output_files["target_vat"])
 
+
+##
+efg_lookup_tbl |>
+  mutate(
+    crossref_date = format(Sys.time(), "%Y-%m-%d"),
+    crossref_by = "Mark G. Tozer and David A. Keith",
+    GET_vsn = "2.1",
+    Source_ID = efg_pixel_value,
+    data_id_code = value,
+    layer_id = "",
+    layer_name = "",
+    in_class_field_name = efg_name,
+    in_class_value = "",
+    in_class_description = "",
+    in_class_description_detail = "",
+    `0` = ""
+  )
+
 cat(sprintf(" Done!\n\n"))
