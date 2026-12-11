@@ -110,7 +110,24 @@ download_zenodo_file <- function(url, dest, expected_size, expected_checksum) {
 for (id in ids) {
   rec <- zenodo$getDepositionById(id)
 
-  if (is.null(rec)) {
+  if (inherits(rec, "ZenodoException") && rec$status == 404) {
+    rec <- zenodo$getDepositionByConceptId(id)
+  }
+
+  if (is.null(rec) || inherits(rec, "ZenodoException")) {
+    if (inherits(rec, "ZenodoException")) {
+      warning(
+        sprintf(
+          "Could not fetch record %s (HTTP %s): %s",
+          id,
+          rec$status,
+          rec$message
+        ),
+        call. = FALSE
+      )
+      next
+    }
+
     warning("Could not fetch record: ", id)
     next
   }
