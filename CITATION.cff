@@ -20,7 +20,7 @@ authors:
     affiliation: Centre for Ecosystem Science, UNSW Sydney; IUCN Commission on Ecosystem Management
     orcid: 'https://orcid.org/0000-0002-7627-4150'
 repository-code: >-
-  https://github.com/Ecosystem-Indicators-Workflows/TEMPLATE-XREFF
+  https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidatesF
 license: CC-BY-4.0
 commit: <commit-SHA>
 version: 0.0.1

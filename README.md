@@ -11,7 +11,7 @@
 data attribution to (ecosystem survey name) under ecosystem survey data
 license) **Code License:** MIT\
 **Workflow Repository:**
-<https://github.com/Ecosystem-Indicators-Workflows/TEMPLATE-XREF>
+<https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates>
 
 > *Note: This `README.md` is dynamically generated from
 > [`README.qmd`](README.qmd) by inspecting the output GeoTIFFs and CSV
