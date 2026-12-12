@@ -296,7 +296,6 @@ writeLines(qml_lines(qml_entries), output_files["target_qml_style"])
 ctab <- efg_info |>
   filter(EFG %in% efg_lookup_tbl$EFG) |>
   transmute(value = efg_pixel_value, color = efg_hex_code)
-# coltab(target_raster) <- ctab
 
 raster_attributes <- efg_lookup_tbl |>
   transmute(
@@ -304,6 +303,7 @@ raster_attributes <- efg_lookup_tbl |>
     label = paste(EFG, efg_name, sep = " ")
   )
 levels(target_raster) <- as.data.frame(raster_attributes)
+coltab(target_raster) <- ctab
 
 
 # rast_metadata <- c(

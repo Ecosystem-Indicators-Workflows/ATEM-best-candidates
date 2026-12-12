@@ -4,7 +4,7 @@ The shell scripts resolve repository inputs and outputs relative to their own lo
 
 ## Main best-candidate workflow
 
-The shell mosaicking workflow requires the newer GDAL command-line interface. Create and activate its isolated Conda environment once:
+The shell mosaicking workflow requires the newer GDAL command-line interface and its Python bindings. Create and activate its isolated Conda environment once:
 
 ```sh
 conda create --name atem-gdal --channel conda-forge gdal
@@ -24,12 +24,14 @@ Rscript --vanilla scripts/metadata-01-ATEM-best-candidate.R
 
 If valid source data is already present in `data/source-data`, skip the download command. The download script uses `ZENODO_TOKEN`; for that script, do not use `--vanilla`, so R loads the repository-root `.Renviron`.
 
+The mosaic script uses temporary GDAL VRT wrappers to omit source color tables while preserving the original integer pixel values. The R processing script applies the shared EFG palette, including the project-specific T5.6 color, to the final raster.
+
 ## Extant EFG workflow
 
 This workflow also needs an ALUM cross-reference raster generated outside this repository. Set its path in the shell environment, then run:
 
 ```sh
-export ALUM_XREF_TIFF="/path/to/ALUM-xref-target.tiff"
+export ALUM_XREF_TIFF="/Users/elliotgould/Documents/GitHub/ALUM-XREF/results/output1-landuse-overlay/ALUM-xref-target.tiff"
 bash scripts/workflow-03-ATEM-layer.sh
 Rscript --vanilla scripts/workflow-04-ATEM-ALUM.R
 bash scripts/00_md5sum_checks.sh
@@ -39,7 +41,7 @@ Rscript --vanilla scripts/metadata-03-ATEM-ALUM-overlay.R
 Alternatively, set `ALUM_XREF_TIFF` for just the shell command:
 
 ```sh
-ALUM_XREF_TIFF="/path/to/ALUM-xref-target.tiff" bash scripts/workflow-03-ATEM-layer.sh
+ALUM_XREF_TIFF="/Users/elliotgould/Documents/GitHub/ALUM-XREF/results/output1-landuse-overlay/ALUM-xref-target.tiff" bash scripts/workflow-03-ATEM-layer.sh
 ```
 
 ## External configuration and requirements
