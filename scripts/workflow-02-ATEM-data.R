@@ -241,6 +241,7 @@ mosaic_raster <- fast(output_files["mosaic_tiff"], rastOrVect = "rast")
 mask_raster <- mosaic_raster %in% exclude_pixels
 
 target_raster <- mask(mosaic_raster, mask_raster, maskvalue = 0)
+target_raster <- as.int(target_raster)
 
 
 pixel_counts <- freq(target_raster)
@@ -293,17 +294,12 @@ qml_entries <- efg_lookup_tbl |>
 writeLines(qml_lines(qml_entries), output_files["target_qml_style"])
 
 
-ctab <- efg_info |>
-  filter(EFG %in% efg_lookup_tbl$EFG) |>
-  transmute(value = efg_pixel_value, color = efg_hex_code)
-
 raster_attributes <- efg_lookup_tbl |>
   transmute(
     id = value,
     label = paste(EFG, efg_name, sep = " ")
   )
 levels(target_raster) <- as.data.frame(raster_attributes)
-coltab(target_raster) <- ctab
 
 
 # rast_metadata <- c(
@@ -319,7 +315,7 @@ cat(sprintf(" write output..."))
 writeRaster(
   target_raster,
   output_files["target_tiff"],
-  datatype = "INT1U",
+  datatype = "integer",
   overwrite = TRUE
 )
 
