@@ -52,6 +52,13 @@ Alternatively, set `ALUM_XREF_TIFF` for just the shell command:
 ALUM_XREF_TIFF="/Users/elliotgould/Documents/GitHub/ALUM-XREF/results/output1-landuse-overlay/ALUM-xref-target.tiff" bash scripts/workflow-03-ATEM-layer.sh
 ```
 
+### Render the final output READMEs
+
+```sh
+quarto render results/output1-ATEM-best-candidates/README.qmd
+quarto render results/output2-ATEM-extant/README.qmd
+```
+
 ## External configuration and requirements
 
 | Name | Where to define it | Used by |
