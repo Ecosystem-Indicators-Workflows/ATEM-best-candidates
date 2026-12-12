@@ -111,7 +111,8 @@ print(pixel_counts)
 # pixel_counts$Value <- as.numeric(as.character(pixel_counts$Value))
 
 efg_lookup_tbl <- pixel_counts |>
-  left_join(efg_info, by = c("value" = "efg_pixel_value"))
+  left_join(efg_info, by = c("value" = "efg_pixel_value")) |>
+  mutate(efg_pixel_value = value)
 
 
 #' ## Step 4 Outputs
