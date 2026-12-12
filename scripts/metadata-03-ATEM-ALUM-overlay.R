@@ -296,7 +296,7 @@ metadata$title <- datapkg$title <- "Extant distribution of Ecosystem Funcional G
 datapkg$name <- "aus-extant-EFG-iucn-get-90m-best-candidate"
 
 datapkg$description <- cli::pluralize(
-  "Spatial dataset (90 m GeoTIFF rasters) of the extant distribution of Level 3 Ecosystem Functional Groups (EFGs) of the <strong>IUCN Global Ecosystem Typology (IUCN GET)</strong> in Australia based on a combination of two products: a) pre-clearing distributions (including state level products from New South Wales, Queensland, Northern Territory, Western Australia, Victoria, South Australia and Tasmania); and b) a cross-reference of Land Use Map classes."
+  "Spatial dataset (90 m GeoTIFF rasters) of the extant distribution of Level 3 Ecosystem Functional Groups (EFGs) of the <strong>IUCN Global Ecosystem Typology (IUCN GET)</strong> in Australia based on a combination of two products: a) pre-clearing distributions (including state level products from New South Wales, Queensland, Northern Territory, Western Australia, Victoria, South Australia and Tasmania); and b) a cross-reference of Land Use Map classes"
 )
 datapkg$contributors <- metadata$creators
 datapkg$created <- metadata$publication_date <- format(
