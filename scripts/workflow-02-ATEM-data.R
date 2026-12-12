@@ -8,7 +8,7 @@ library(ecoSynthesis)
 library(fasterRaster)
 
 grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS
-faster(grassDir = grassDir)
+faster(grassDir = grassDir) # extra args: cores = 8, memory = 20480
 
 #| label: Custom functions and options
 source(here::here("scripts", "functions.R"))
