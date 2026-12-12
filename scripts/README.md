@@ -26,6 +26,14 @@ If valid source data is already present in `data/source-data`, skip the download
 
 The mosaic script uses temporary GDAL VRT wrappers to omit source color tables while preserving the original integer pixel values. The R processing script applies the shared EFG palette, including the project-specific T5.6 color, to the final raster.
 
+When running `workflow-02-ATEM-data.R` from an R session such as Positron, that session may find an older GDAL bundled with GRASS before the Conda GDAL. If so, point `GDAL_BIN` at the Conda executable for that R process, for example:
+
+```r
+Sys.setenv(GDAL_BIN = file.path(Sys.getenv("HOME"), "miniconda3/envs/atem-gdal/bin/gdal"))
+```
+
+The script requires a GDAL CLI that supports `gdal raster edit --color-map` (GDAL 3.13 or later) and reports a clear error if the selected executable does not provide it.
+
 ## Extant EFG workflow
 
 This workflow also needs an ALUM cross-reference raster generated outside this repository. Set its path in the shell environment, then run:

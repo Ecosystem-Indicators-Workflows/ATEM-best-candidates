@@ -319,6 +319,52 @@ writeRaster(
   overwrite = TRUE
 )
 
+gdal_bin <- Sys.getenv("GDAL_BIN", unset = "")
+conda_gdal_bin <- file.path(Sys.getenv("CONDA_PREFIX"), "bin", "gdal")
+if (!nzchar(gdal_bin) && nzchar(Sys.getenv("CONDA_PREFIX")) &&
+    file.exists(conda_gdal_bin)) {
+  gdal_bin <- conda_gdal_bin
+}
+if (!nzchar(gdal_bin)) {
+  gdal_bin <- unname(Sys.which("gdal"))
+}
+if (!nzchar(gdal_bin)) {
+  stop(
+    "GDAL CLI not found. Set GDAL_BIN to the GDAL 3.13+ executable.",
+    call. = FALSE
+  )
+}
+
+gdal_edit_help <- system2(
+  gdal_bin,
+  args = c("raster", "edit", "--help"),
+  stdout = TRUE,
+  stderr = TRUE
+)
+if (!any(grepl("--color-map", gdal_edit_help, fixed = TRUE))) {
+  stop(
+    "The GDAL CLI found at `",
+    gdal_bin,
+    "` does not support `gdal raster edit --color-map`. ",
+    "Set GDAL_BIN to the GDAL 3.13+ executable, such as ",
+    "`$CONDA_PREFIX/bin/gdal`.",
+    call. = FALSE
+  )
+}
+
+color_table_status <- system2(
+  gdal_bin,
+  args = c(
+    "raster",
+    "edit",
+    "--color-map",
+    shQuote(unname(output_files["target_clr_table"])),
+    shQuote(unname(output_files["target_tiff"]))
+  )
+)
+if (!identical(color_table_status, 0L)) {
+  stop("GDAL could not apply the color table to the output raster.")
+}
 
 ### Export value attribute table AFTER creating the raster, otherwise it will be deleted
 
