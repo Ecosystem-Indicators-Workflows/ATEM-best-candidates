@@ -4,7 +4,15 @@ The shell scripts resolve repository inputs and outputs relative to their own lo
 
 ## Main best-candidate workflow
 
-From the repository root:
+The shell mosaicking workflow requires the newer GDAL command-line interface. Create and activate its isolated Conda environment once:
+
+```sh
+conda create --name atem-gdal --channel conda-forge gdal
+conda activate atem-gdal
+gdal --version
+```
+
+For later runs, just activate the environment again. Then, from the repository root:
 
 ```sh
 Rscript scripts/source-01-state-and-territories.R
