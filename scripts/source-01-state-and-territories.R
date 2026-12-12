@@ -9,13 +9,12 @@ dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 # If files are public, this should work
 ## download_zenodo('https://doi.org/10.5281/zenodo.24398850', path = output_dir)
 
-readRenviron("~/.Renviron")
 token_var <- "ZENODO_TOKEN"
 token <- Sys.getenv(token_var)
 if (!nzchar(token)) {
   stop(
     sprintf(
-      "Missing API token: environment variable `%1$s` is not set.\nAdd `%1$s=\"...\"` to ~/.Renviron and restart R.",
+      "Missing API token: environment variable `%1$s` is not set.\nSet it in the repository's .Renviron or in the process environment before running this script from the repository root.",
       token_var
     ),
     call. = FALSE
