@@ -18,6 +18,7 @@ library(tidyr)
 library(purrr)
 library(knitr)
 library(jsonlite)
+library(stringr)
 library(here)
 
 out_dir <- here::here("results", "output2-ATEM-extant")
@@ -32,6 +33,7 @@ datapkg <- fromJSON(
 #   file.path(out_dir, "ATEM-best-candidates-table.csv"),
 #   show_col_types = FALSE
 # )
+
 efg_lut <- read_csv(
     file.path(out_dir, "IUCN-GET-pixel-lookup.csv"),
     show_col_types = FALSE
@@ -220,17 +222,6 @@ recinfo |>
     pull()
 ```
 
-```{r}
-xref_tbl |>
-    filter(eligible) |>
-    summarise(
-        `Source units` = n_distinct(source_id),
-        `Target units` = n_distinct(target_id),
-        `Nr of interpreters` = max(total_interp, na.rm = TRUE),
-        .by = c(state, source_class)
-    ) |>
-    knitr::kable()
-```
 
 ---
 
