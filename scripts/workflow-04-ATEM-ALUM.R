@@ -111,8 +111,7 @@ print(pixel_counts)
 # pixel_counts$Value <- as.numeric(as.character(pixel_counts$Value))
 
 efg_lookup_tbl <- pixel_counts |>
-  left_join(efg_info, by = c("value" = "efg_pixel_value")) |>
-  mutate(efg_pixel_value = value)
+  left_join(efg_info, by = c("value" = "efg_pixel_value"))
 
 
 #' ## Step 4 Outputs
@@ -212,7 +211,7 @@ efg_lookup_tbl |>
     crossref_date = format(Sys.time(), "%Y-%m-%d"),
     crossref_by = "Mark G. Tozer and David A. Keith",
     GET_vsn = "2.1",
-    Source_ID = efg_pixel_value,
+    Source_ID = EFG,
     data_id_code = value,
     layer_id = "",
     layer_name = "",
