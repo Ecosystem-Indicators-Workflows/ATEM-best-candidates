@@ -6,6 +6,7 @@
 .DS_Store
 /.quarto/
 **/*.quarto_ipynb
+scripts/README_files/
 results/*/*
 !results/*/README.qmd
 !results/*/LICENSE
