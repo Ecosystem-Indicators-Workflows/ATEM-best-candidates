@@ -23,17 +23,32 @@ mkdir -p "$(dirname "$TGT_LUL")"
 gdalinfo "$SRC_PRE" | grep -E "Size is|Pixel Size|NoData"
 gdalinfo "$ALUM_XREF_TIFF" | grep -E "Size is|Pixel Size|NoData"
 
-gdalinfo "$SRC_PRE" | awk '/Upper Left|Lower Right/'
-# Crop and align B to A
+GRID="$(gdalinfo -json "$SRC_PRE" | python3 -c '
+import json
+import sys
+
+info = json.load(sys.stdin)
+x_origin, x_resolution, x_rotation, y_origin, y_rotation, y_resolution = info["geoTransform"]
+if x_rotation != 0 or y_rotation != 0 or x_resolution <= 0 or y_resolution >= 0:
+    raise SystemExit("Expected a north-up raster with positive x and negative y resolution")
+
+width, height = info["size"]
+xmin = x_origin
+ymax = y_origin
+xmax = xmin + width * x_resolution
+ymin = ymax + height * y_resolution
+print(xmin, ymin, xmax, ymax, width, height)
+')"
+read -r XMIN YMIN XMAX YMAX WIDTH HEIGHT <<< "$GRID"
 
 gdalwarp \
   -t_srs "$(gdalsrsinfo -o wkt "$SRC_PRE")" \
-  -tr 90.000000000000000 -90.000000000000000 \
-  -te  -1886130 -4859897 2124090 -1010417    \
-  -tap \
+  -te "$XMIN" "$YMIN" "$XMAX" "$YMAX" \
+  -ts "$WIDTH" "$HEIGHT" \
   -r near \
   -dstnodata 255 \
-  "$ALUM_XREF_TIFF" "$TGT_LUL" -overwrite
+  -overwrite \
+  "$ALUM_XREF_TIFF" "$TGT_LUL"
 
 
 #  gdalwarp \
