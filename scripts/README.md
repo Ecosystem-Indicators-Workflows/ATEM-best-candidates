@@ -1,37 +1,46 @@
 # README - `./scripts`
 
-Run commands from the repository root. The main pipeline downloads source data, mosaics it, then derives the best-candidate outputs:
+The shell scripts resolve repository inputs and outputs relative to their own location, so they can be launched from any working directory. The R scripts use `here` paths; run those from the repository root.
+
+## Main best-candidate workflow
+
+From the repository root:
 
 ```sh
 Rscript scripts/source-01-state-and-territories.R
 bash scripts/workflow-01-ATEM-mosaic.sh
 Rscript --vanilla scripts/workflow-02-ATEM-data.R
-```
-
-The download script requires `ZENODO_TOKEN`. Set it in the repository-root `.Renviron` file (see the placeholder file in this repository) or in the process environment. Run the command to execute the downloads from the repository root without `--vanilla`, so R loads the project `.Renviron`. The `.Renviron` file is ignored by Git.
-
-The first workflow requires GDAL, and the R scripts require their R packages. If source data is already present and valid, skip the download step.
-
-## Optional extant EFG product
-
-This branch uses the mosaic plus an ALUM cross-reference raster produced outside this repository. `workflow-03-ATEM-layer.sh` currently expects it at `$HOME/proyectos/EIW/ALUM-XREF/results/output1-landuse-overlay/ALUM-xref-target.tiff`.
-
-```sh
-bash scripts/workflow-03-ATEM-layer.sh
-Rscript --vanilla scripts/workflow-04-ATEM-ALUM.R
-```
-
-## Checksums and metadata
-
-After generating all desired outputs, refresh `data/metadata/data-checksums.txt` and write the metadata for each product:
-
-```sh
 bash scripts/00_md5sum_checks.sh
 Rscript --vanilla scripts/metadata-01-ATEM-best-candidate.R
-# Optional, if you ran the extant EFG workflow:
+```
+
+If valid source data is already present in `data/source-data`, skip the download command. The download script uses `ZENODO_TOKEN`; for that script, do not use `--vanilla`, so R loads the repository-root `.Renviron`.
+
+## Extant EFG workflow
+
+This workflow also needs an ALUM cross-reference raster generated outside this repository. Set its path in the shell environment, then run:
+
+```sh
+export ALUM_XREF_TIFF="/path/to/ALUM-xref-target.tiff"
+bash scripts/workflow-03-ATEM-layer.sh
+Rscript --vanilla scripts/workflow-04-ATEM-ALUM.R
+bash scripts/00_md5sum_checks.sh
 Rscript --vanilla scripts/metadata-03-ATEM-ALUM-overlay.R
 ```
 
-The checksum helper appends entries, so run it once after generating outputs; remove or replace stale/duplicate entries before rerunning. It uses `md5sum`, which may need an equivalent command on macOS. The metadata scripts expect their product files and matching checksums to exist.
+Alternatively, set `ALUM_XREF_TIFF` for just the shell command:
 
-`source-01-state-and-territories.R` downloads data; it is not the similarly named processing stage. `workflow-02-ATEM-data.R` is the processing step for the mosaic product.
+```sh
+ALUM_XREF_TIFF="/path/to/ALUM-xref-target.tiff" bash scripts/workflow-03-ATEM-layer.sh
+```
+
+## External configuration and requirements
+
+| Name | Where to define it | Used by |
+| --- | --- | --- |
+| `ZENODO_TOKEN` | Repository-root `.Renviron` as `ZENODO_TOKEN=...`, or in the environment that starts R | `source-01-state-and-territories.R`; required to download Zenodo data |
+| `ALUM_XREF_TIFF` | Export in the shell, or assign inline before `bash scripts/workflow-03-ATEM-layer.sh`; use the path to the external raster | `workflow-03-ATEM-layer.sh`; required only for the optional extant workflow |
+
+The repository-root `.Renviron` is ignored by Git. Create a `ZENODO_TOKEN` line in the file with your token and do not commit the file. `.Renviron` is an R configuration file; the shell workflow does not read it, so define `ALUM_XREF_TIFF` in the shell as shown above.
+
+The shell workflows require GDAL tools on `PATH`. The checksum script uses `md5sum` where available or macOS `md5` otherwise, and rewrites `data/metadata/data-checksums.txt` with hashes for files under `data/source-data` and the immediate output subdirectories under `results`. Run it after producing outputs and before the matching metadata script.
