@@ -34,7 +34,7 @@ if (!dir.exists(out_dir)) {
 # Get data from here:
 # codemeta <- read_json(here::here("codemeta.json"))
 codeRepository <- "https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates"
-version <- "0.1.0"
+version <- "0.1.1"
 
 # Update these:
 metadata <- read_json(here::here("results/template-zenodo.json"))
@@ -54,7 +54,8 @@ input_filenames <- c(
   xref_clr_file = "ATEM-extant-EFG-target.clr",
   # xref_aux_file = "ATEM-extant-EFG-target.tif.aux.xml",
   xref_vat_file = "ATEM-extant-EFG-target.tiff.vat.dbf",
-  xref_qml_file = "ATEM-extant-EFG-target.qml"
+  xref_qml_file = "ATEM-extant-EFG-target.qml",
+  gea_memb_table = "ATEM-extant-EFG-target-membmat-complete.csv"
 )
 input_files <- here::here(out_dir, input_filenames)
 names(input_files) <- names(input_filenames)
@@ -289,7 +290,23 @@ rs[[5]] <- list(
 )
 
 
-### ----- Best candidate -----
+### ----- 'membership matrix' datapackage resource -----
+
+finfo <- input_files_info |> slice(match("gea_memb_table", shortname))
+
+rs[[6]] <- list(
+  name = "Membership Matrix ",
+  path = finfo$file_name,
+  profile = "tabular-data-resource",
+  format = "csv",
+  mediatype = "text/csv",
+  hash = unname(finfo$md5sum),
+  encoding = guess_encoding(names(finfo$md5sum))$encoding[1],
+  description = glue::glue(
+    "Membership Matrix correlating the classes in {xref_tiff_filename} with Ecosystem Functional Groups (EFGs) allowing _many to one_ relationships  where map classes don’t perfectly align to a single EFG."
+  )
+)
+
 
 metadata$title <- datapkg$title <- "Extant distribution of Ecosystem Funcional Groups of the IUCN Global Ecosystem Typology in Australia: 90m Best-Candidate Spatial Dataset"
 

@@ -5,6 +5,7 @@ library(dplyr)
 library(readr)
 library(tidyr)
 library(ecoSynthesis)
+library(foreign)
 # library(fasterRaster)
 
 # grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS
@@ -60,7 +61,8 @@ output_files <- c(
   "ATEM-extant-EFG-target.clr",
   "ATEM-extant-EFG-target.qml",
   "ATEM-extant-EFG-target.tiff",
-  "ATEM-extant-EFG-target.tiff.vat.dbf"
+  "ATEM-extant-EFG-target.tiff.vat.dbf",
+  "ATEM-extant-EFG-target-membmat-complete.csv"
 )
 output_files <- file.path(out_dir, output_files)
 names(output_files) <- c(
@@ -68,7 +70,8 @@ names(output_files) <- c(
   "target_clr_table",
   "target_qml_style",
   "target_tiff",
-  "target_vat"
+  "target_vat",
+  "gea_memb_table"
 )
 
 t5_6_info <- tibble(
@@ -201,25 +204,39 @@ vat_data <- efg_lookup_tbl |>
   ) |>
   as.data.frame()
 
-library(foreign)
 write.dbf(vat_data, file = output_files["target_vat"])
 
 
 ##
-efg_lookup_tbl |>
-  mutate(
+gea_membership_table <-
+  efg_lookup_tbl |>
+  transmute(
     crossref_date = format(Sys.time(), "%Y-%m-%d"),
     crossref_by = "Mark G. Tozer and David A. Keith",
     GET_vsn = "2.1",
-    Source_ID = EFG,
-    data_id_code = value,
-    layer_id = "",
-    layer_name = "",
+    Source_ID = NA,
+    data_id_code = NA,
+    layer_id = NA,
+    layer_name = basename(output_files["target_tiff"]),
     in_class_field_name = efg_name,
-    in_class_value = "",
+    in_class_value = value,
     in_class_description = "",
     in_class_description_detail = "",
-    `0` = ""
+    `0` = 0,
+    EFG,
+    val = 1
+  ) |>
+  pivot_wider(
+    names_from = EFG,
+    values_from = val,
+    values_fill = 0
+  ) |>
+  mutate(
+    `T5.1` = ifelse(`T5.6` == 1, yes = 0.5, no = `T5.1`),
+    `T5.3` = ifelse(`T5.6` == 1, yes = 0.5, no = `T5.3`)
   )
+
+
+write_csv(gea_membership_table, output_files["gea_memb_table"], na = "")
 
 cat(sprintf(" Done!\n\n"))
