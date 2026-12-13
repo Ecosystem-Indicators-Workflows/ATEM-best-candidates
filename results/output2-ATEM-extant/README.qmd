@@ -60,7 +60,7 @@ ext_bbox <- as.vector(ext(r_target)) # xmin, xmax, ymin, ymax
 
 # Frequency tables from rasters (the target raster is categorical: values are labels)
 freq_target <- as_tibble(freq(r_target)) |>
-    transmute(label = as.character(value), count)
+    dplyr::mutate(label = as.character(value), count, .keep = "none")
 # freq_supp <- as_tibble(freq(r_supp)) |> select(value, count)
 # memb_minmax <- as.numeric(minmax(r_memb))
 
@@ -214,10 +214,11 @@ recinfo |>
             str_replace(" to the IUCN Global Ecosystem Typology: 90 m best-candidate spatial synthesis", "") |>
             str_replace("Cross-referencing ", "")
     ) |>
-    transmute(
+    mutate(
         text = glue::glue(
             '- {short} (version {version}, {if_else(published,"published on","draft created on")} {format(created, "%d %b %Y")})\n'
-        )
+        ),
+        .keep = "none"
     ) |>
     pull()
 ```
