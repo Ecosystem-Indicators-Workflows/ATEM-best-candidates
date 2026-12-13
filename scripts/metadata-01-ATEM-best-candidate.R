@@ -34,7 +34,7 @@ if (!dir.exists(out_dir)) {
 # Get data from here:
 # codemeta <- read_json(here::here("codemeta.json"))
 codeRepository <- "https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates"
-version <- "0.1.0"
+version <- "0.1.1"
 
 # Update these:
 metadata <- read_json(here::here("results/template-zenodo.json"))

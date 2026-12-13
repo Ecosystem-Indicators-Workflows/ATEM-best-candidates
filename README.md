@@ -91,7 +91,7 @@ other case-study specific references.
       month        = nov,
       year         = 2026,
       publisher    = {Zenodo},
-      version      = {0.1.0},
+      version      = {0.1.1},
     }
 
 <!-- FAIR:START -->

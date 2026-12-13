@@ -81,6 +81,6 @@ Case-study specifc references are to be recorded in `references/additional.bib`,
   month        = nov,
   year         = 2026,
   publisher    = {Zenodo},
-  version      = {0.1.0},
+  version      = {0.1.1},
 }
 ```
