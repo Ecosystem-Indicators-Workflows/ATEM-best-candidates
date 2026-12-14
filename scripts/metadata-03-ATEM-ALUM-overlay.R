@@ -408,16 +408,14 @@ write_json(
   metadata,
   metadata_out,
   auto_unbox = TRUE,
-  pretty = TRUE,
-  overwrite = TRUE
+  pretty = TRUE
 )
 
 write_json(
   datapkg,
   datapkg_out,
   auto_unbox = TRUE,
-  pretty = TRUE,
-  overwrite = TRUE
+  pretty = TRUE
 )
 
 if (fs::file_exists(datapkg_out) & fs::file_exists(metadata_out)) {
