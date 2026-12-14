@@ -34,8 +34,9 @@ trap 'rm -f "$tmp_file"' EXIT
 while IFS= read -r -d '' file; do
   hash_file "$file"
 done < <(
-  find data/source-data -type f -print0
-  find results -mindepth 2 -maxdepth 2 -type f -print0
+  find data/source-data -type f ! -iname '*.html' -print0
+  find results -mindepth 2 -maxdepth 2 -type f \
+    ! -iname '*.html' -print0
 ) > "$tmp_file"
 
 mv "$tmp_file" "$CHECKSUM_FILE"
