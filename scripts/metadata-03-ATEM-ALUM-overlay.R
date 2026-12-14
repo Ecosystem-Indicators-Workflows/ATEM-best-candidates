@@ -52,7 +52,7 @@ input_filenames <- c(
   # best_tbl_file = "ATEM-extant-EFG-target-table.csv",
   xref_tiff_file = "ATEM-extant-EFG-target.tiff",
   xref_clr_file = "ATEM-extant-EFG-target.clr",
-  # xref_aux_file = "ATEM-extant-EFG-target.tif.aux.xml",
+  # xref_aux_file = "ATEM-extant-EFG-target.tiff.aux.xml",
   xref_vat_file = "ATEM-extant-EFG-target.tiff.vat.dbf",
   xref_qml_file = "ATEM-extant-EFG-target.qml",
   gea_memb_table = "ATEM-extant-EFG-target-membmat-complete.csv"

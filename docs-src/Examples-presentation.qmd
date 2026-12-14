@@ -29,8 +29,8 @@ out_dir1 <- here::here("results/output1-mosaic-best-candidates")
 out_dir2 <- here::here("results/output2-ATEM-extant")
 
 output_files <- c(
-    atem_preclear_file = file.path(out_dir1, "ATEM-best-candidates.tif"),
-    atem_preclear_vat = file.path(out_dir1, "ATEM-best-candidates.tif.vat.dbf"),
+    atem_preclear_file = file.path(out_dir1, "ATEM-best-candidates.tiff"),
+    atem_preclear_vat = file.path(out_dir1, "ATEM-best-candidates.tiff.vat.dbf"),
     atem_extant_file = file.path(out_dir2, "ATEM-extant-EFG-target.tiff"),
     atem_extant_vat = file.path(out_dir2, "ATEM-extant-EFG-target.tiff.vat.dbf")
 )
@@ -131,7 +131,7 @@ best_AUS |>
 ### Red List of Ecosystem assessments
 
 - Alpine bogs in Australian Alps (NSW, ACT, VIC) @Rowland_2026
-- Alpine bogs in Tasmania @Rowland_2026 
+- Alpine bogs in Tasmania @Rowland_2026
 - Newnes Plateau Shrub Swamp (NSW) @Keith2023
 - Coastal sandstone upland swamps (NSW) @Keith2013
 
@@ -164,10 +164,9 @@ Georgina gidgee woodlands (SA, WA, NT, NSW, QLD) @Wardle_2015
 
 ### Green Status of Ecosystem assessments
 
-Brigalow In preparation 
+Brigalow In preparation
 
 ### Reproducible workflows
 
-- @GURU2016221 
+- @GURU2016221
 - @raj_singh2026
-

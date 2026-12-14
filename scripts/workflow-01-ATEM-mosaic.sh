@@ -92,4 +92,4 @@ gdal raster mosaic --output-format COG --overwrite \
     #  \
     #  \
     #  \
-# gdal raster mosaic --output-format COG --creation-option BIGTIFF=YES *.tif mosaic.tif
+# gdal raster mosaic --output-format COG --creation-option BIGTIFF=YES *.tiff mosaic.tiff

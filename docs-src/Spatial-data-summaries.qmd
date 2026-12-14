@@ -3,7 +3,7 @@
 #| label: sptaial data
 #| eval: false
 
-r_target <- rast(file.path(out_dir, "ATEM-best-candidates.tif"))
+r_target <- rast(file.path(out_dir, "ATEM-best-candidates.tiff"))
 
 # Spatial grid statistics
 crs_info <- crs(r_target, describe = TRUE)
