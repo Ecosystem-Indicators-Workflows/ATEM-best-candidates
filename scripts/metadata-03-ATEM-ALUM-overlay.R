@@ -313,7 +313,7 @@ metadata$title <- datapkg$title <- "Extant distribution of Ecosystem Funcional G
 datapkg$name <- "aus-extant-EFG-iucn-get-90m-best-candidate"
 
 datapkg$description <- cli::pluralize(
-  "Spatial dataset (90 m GeoTIFF rasters) of the extant distribution of Level 3 Ecosystem Functional Groups (EFGs) of the **strong** IUCN Global Ecosystem Typology (IUCN GET) **strong** in Australia based on a combination of two products: a) pre-clearing distributions (including state level products from New South Wales, Queensland, Northern Territory, Western Australia, Victoria, South Australia and Tasmania); and b) a cross-reference of Land Use Map classes"
+  "Spatial dataset (90 m GeoTIFF rasters) of the extant distribution of Level 3 Ecosystem Functional Groups (EFGs) of the **IUCN Global Ecosystem Typology (IUCN GET)** in Australia based on a combination of two products: a) pre-clearing distributions (including state level products from New South Wales, Queensland, Northern Territory, Western Australia, Victoria, South Australia and Tasmania); and b) a cross-reference of Land Use Map classes"
 )
 datapkg$contributors <- metadata$creators
 datapkg$created <- metadata$publication_date <- format(
@@ -322,10 +322,10 @@ datapkg$created <- metadata$publication_date <- format(
 )
 
 metadata$description <- glue::glue(
-  "<p>This dataset provides a 90 m spatial dataset of the distribution of Level 3 Ecosystem Functional Groups (EFGs) of the **strong** IUCN Global Ecosystem Typology (IUCN GET) **strong** in Australia based on a combination of two products: a) pre-clearing distributions (including state level products from New South Wales, Queensland, Northern Territory, Western Australia, Victoria, South Australia and Tasmania); and b) a cross-reference of Land Use Map classes..</p>
+  "<p>This dataset provides a 90 m spatial dataset of the distribution of Level 3 Ecosystem Functional Groups (EFGs) of the **IUCN Global Ecosystem Typology (IUCN GET)** in Australia based on a combination of two products: a) pre-clearing distributions (including state level products from New South Wales, Queensland, Northern Territory, Western Australia, Victoria, South Australia and Tasmania); and b) a cross-reference of Land Use Map classes..</p>
 
 
-<p>The EFG **strong** T5.6 Semi-arid woodlands **strong** is used by the interpreters but is not in the IUCN GET Level 3 list; it is mapped with pixel value 35.</p>"
+<p>The EFG **T5.6 Semi-arid woodlands** is used by the interpreters but is not in the IUCN GET Level 3 list; it is mapped with pixel value 35.</p>"
 )
 
 metadata$related_identifiers <- c(
