@@ -11,7 +11,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
 Run the ATEM best-candidate workflow from any working directory:
   scripts/run-workflow.sh
 
-Set ALUM_XREF_TIFF to also run the optional extant EFG workflow.
+Set ALUM_XREF_TIFF to the required ALUM cross-reference raster.
 Source data are downloaded only when required inputs are missing.
 USAGE
   exit 0
@@ -23,6 +23,19 @@ if [[ "$#" -gt 0 ]]; then
 fi
 
 cd "$REPO_ROOT"
+
+if [[ -z "${ALUM_XREF_TIFF:-}" ]]; then
+  printf 'ALUM_XREF_TIFF is required. Set it to the ALUM cross-reference raster path.\n' >&2
+  exit 1
+fi
+if [[ "$ALUM_XREF_TIFF" != /* ]]; then
+  ALUM_XREF_TIFF="$CALLER_DIR/$ALUM_XREF_TIFF"
+  export ALUM_XREF_TIFF
+fi
+if [[ ! -f "$ALUM_XREF_TIFF" ]]; then
+  printf 'ALUM cross-reference raster not found: %s\n' "$ALUM_XREF_TIFF" >&2
+  exit 1
+fi
 
 if [[ -n "${GDAL_BIN:-}" ]]; then
   if [[ "$GDAL_BIN" != */* ]]; then
@@ -75,19 +88,9 @@ if ! python3 -c 'from osgeo import gdal' >/dev/null 2>&1; then
   exit 1
 fi
 
-if [[ -n "${ALUM_XREF_TIFF:-}" ]]; then
-  if [[ "$ALUM_XREF_TIFF" != /* ]]; then
-    ALUM_XREF_TIFF="$CALLER_DIR/$ALUM_XREF_TIFF"
-    export ALUM_XREF_TIFF
-  fi
-  if [[ ! -f "$ALUM_XREF_TIFF" ]]; then
-    printf 'ALUM cross-reference raster not found: %s\n' "$ALUM_XREF_TIFF" >&2
-    exit 1
-  fi
-  require_command gdalinfo
-  require_command gdalwarp
-  require_command gdalsrsinfo
-fi
+require_command gdalinfo
+require_command gdalwarp
+require_command gdalsrsinfo
 
 source_data_complete() {
   local source_dir="$REPO_ROOT/data/source-data"
@@ -132,23 +135,17 @@ printf '\nRunning the best-candidate workflow.\n'
 bash scripts/workflow-01-ATEM-mosaic.sh
 Rscript --vanilla scripts/workflow-02-ATEM-data.R
 
-if [[ -n "${ALUM_XREF_TIFF:-}" ]]; then
-  printf '\nRunning the optional extant EFG workflow.\n'
-  bash scripts/workflow-03-ATEM-layer.sh
-  Rscript --vanilla scripts/workflow-04-ATEM-ALUM.R
-fi
+printf '\nRunning the extant EFG workflow.\n'
+bash scripts/workflow-03-ATEM-layer.sh
+Rscript --vanilla scripts/workflow-04-ATEM-ALUM.R
 
 printf '\nUpdating checksums and metadata.\n'
 bash scripts/00_md5sum_checks.sh
 Rscript --vanilla scripts/metadata-01-ATEM-best-candidate.R
-if [[ -n "${ALUM_XREF_TIFF:-}" ]]; then
-  Rscript --vanilla scripts/metadata-03-ATEM-ALUM-overlay.R
-fi
+Rscript --vanilla scripts/metadata-03-ATEM-ALUM-overlay.R
 
 printf '\nRendering output documentation.\n'
 quarto render results/output1-mosaic-best-candidates/README.qmd
-if [[ -n "${ALUM_XREF_TIFF:-}" ]]; then
-  quarto render results/output2-ATEM-extant/README.qmd
-fi
+quarto render results/output2-ATEM-extant/README.qmd
 
 printf '\nATEM workflow completed successfully.\n'
