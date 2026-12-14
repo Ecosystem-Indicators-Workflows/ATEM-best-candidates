@@ -47,6 +47,12 @@ ids <- c(
   ACT = "25033823"
 )
 linkinfo <- recinfo <- tibble()
+record_info_path <- here::here("data", "metadata", "zenodo-record-information.csv")
+previous_recinfo <- if (file.exists(record_info_path)) {
+  read_csv(record_info_path, show_col_types = FALSE)
+} else {
+  tibble(id = character(), version = character())
+}
 
 file_matches_metadata <- function(path, expected_size, expected_checksum) {
   if (!file.exists(path)) {
@@ -144,6 +150,21 @@ for (id in ids) {
       version = rec$metadata$version
     )
   )
+  previous_record <- previous_recinfo |>
+    filter(as.character(id) == as.character(rec$getId()))
+  current_version <- as.character(rec$metadata$version)
+  version_matches <- nrow(previous_record) == 1L &&
+    !is.na(previous_record$version[[1]]) &&
+    identical(as.character(previous_record$version[[1]]), current_version)
+  version_mismatch <- !version_matches
+  if (version_mismatch) {
+    message(
+      "Zenodo version changed or is not recorded for concept ",
+      rec$getId(),
+      "; downloading its files."
+    )
+  }
+
   rlinks <- bind_rows(lapply(rec$metadata$related_identifiers, function(x) {
     as.data.frame(x)
   }))
@@ -178,11 +199,12 @@ for (id in ids) {
       expected_checksum <- NULL
     }
 
-    if (file_matches_metadata(dest, expected_size, expected_checksum)) {
+    if (!version_mismatch &&
+        file_matches_metadata(dest, expected_size, expected_checksum)) {
       message("File found and validated: ", dest)
     } else {
       if (file.exists(dest)) {
-        message("Existing file is incomplete or invalid; downloading again: ", dest)
+        message("Existing file is stale, incomplete, or invalid; downloading again: ", dest)
       }
       download_zenodo_file(dl_url, dest, expected_size, expected_checksum)
       message("Downloaded: ", dest)
@@ -191,7 +213,7 @@ for (id in ids) {
 }
 write_csv(
   recinfo,
-  here::here("data", "metadata", "zenodo-record-information.csv")
+  record_info_path
 )
 write_csv(
   linkinfo,
