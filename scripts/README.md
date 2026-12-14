@@ -12,7 +12,17 @@ conda activate atem-gdal
 gdal --version
 ```
 
-For later runs, just activate the environment again. Then, from the repository root:
+For later runs, just activate the environment again. To run the complete best-candidate workflow, including checksums, metadata, and rendering the output README, launch the executable runner from any directory:
+
+```sh
+./scripts/run-workflow.sh
+```
+
+The runner downloads source data only when required files are missing. The download script uses `ZENODO_TOKEN`; for that script, it does not use `--vanilla`, so R loads the repository-root `.Renviron`. If valid source data are already present, the download step is skipped.
+
+The runner uses GDAL from the active Conda environment or `PATH`; if neither provides it, it looks for the named `atem-gdal` environment. To select a different installation, set `GDAL_BIN` to its executable path either in the `.Renviron` file or in the shell environment before running the workflow. `ALUM_XREF_TIFF`, pointing to the path of the ALUM cross-reference raster, is set in the shell environment or in `.Renviron`.
+
+The equivalent individual commands, from the repository root, are:
 
 ```sh
 Rscript scripts/source-01-state-and-territories.R
@@ -20,6 +30,7 @@ bash scripts/workflow-01-ATEM-mosaic.sh
 Rscript --vanilla scripts/workflow-02-ATEM-data.R
 bash scripts/00_md5sum_checks.sh
 Rscript --vanilla scripts/metadata-01-ATEM-best-candidate.R
+quarto render results/output1-mosaic-best-candidates/README.qmd
 ```
 
 If valid source data is already present in `data/source-data`, skip the download command. The download script uses `ZENODO_TOKEN`; for that script, do not use `--vanilla`, so R loads the repository-root `.Renviron`.
@@ -36,20 +47,17 @@ The script requires a GDAL CLI that supports `gdal raster edit --color-map` (GDA
 
 ## Extant EFG workflow
 
-This workflow also needs an ALUM cross-reference raster generated outside this repository. Set its path in the shell environment, then run:
+This workflow also needs an ALUM cross-reference raster generated outside this repository. Set its path in the shell environment or in `.Renviron` to include the optional extant workflow in the runner, e.g:
 
 ```sh
 export ALUM_XREF_TIFF="/Users/elliotgould/Documents/GitHub/ALUM-XREF/results/output1-landuse-overlay/ALUM-xref-target.tiff"
-bash scripts/workflow-03-ATEM-layer.sh
-Rscript --vanilla scripts/workflow-04-ATEM-ALUM.R
-bash scripts/00_md5sum_checks.sh
-Rscript --vanilla scripts/metadata-03-ATEM-ALUM-overlay.R
+./scripts/run-workflow.sh
 ```
 
-Alternatively, set `ALUM_XREF_TIFF` for just the shell command:
+When `ALUM_XREF_TIFF` is set, the runner executes the extant workflow, updates checksums and both metadata outputs, and renders both output READMEs. Alternatively, set `ALUM_XREF_TIFF` for just the runner command, for instance:
 
 ```sh
-ALUM_XREF_TIFF="/Users/elliotgould/Documents/GitHub/ALUM-XREF/results/output1-landuse-overlay/ALUM-xref-target.tiff" bash scripts/workflow-03-ATEM-layer.sh
+ALUM_XREF_TIFF="/Users/elliotgould/Documents/GitHub/ALUM-XREF/results/output1-landuse-overlay/ALUM-xref-target.tiff" ./scripts/run-workflow.sh
 ```
 
 ### Render the final output READMEs
