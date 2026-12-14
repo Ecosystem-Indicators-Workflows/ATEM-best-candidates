@@ -55,32 +55,3 @@ All workflow outputs are written to the `./results/` directory, with each key ou
 
 Core bibliographic references are recorded in `references/main.bib`, including commented sections for main references and for software references.
 Case-study specifc references are to be recorded in `references/additional.bib`, including sections for data sources and other case-study specific references.
-
-# Repository Checklist
-
-<!-- Delete this section once you have completed the checklist.  -->
-
-- [ ] Update `CITATION.cff` with the correct title and authorship information.
-- [ ] Update `README.qmd` with the correct title and authorship information in the YAML header and the `params$variable` variables.
-- [ ] Update `additional.bib` with all case-study specific dataset or other references (including input and output datasets), for example:
-
-```
-@dataset{OUTPUT1_best_candidate,
-  author       = {Ferrer-Paris, J. R. and
-                  Tozer, Mark G. and
-                  Gould, Elliot and
-                  Singh, Abhimanyu Raj and
-                  Balmer, Jayne and
-                  Kitchener, Anne and
-                  Latinovic, Adelina and
-                  Keith, David A.},
-  title        = {Cross-referencing Tasmanian vegetation map (TASVEG
-                   5.0) to the IUCN Global Ecosystem Typology: 90m
-                   Best-Candidate Spatial Synthesis
-                  },
-  month        = nov,
-  year         = 2026,
-  publisher    = {Zenodo},
-  version      = {0.1.1},
-}
-```

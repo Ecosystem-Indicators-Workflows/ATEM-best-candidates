@@ -5,7 +5,7 @@
 # Cross-referencing ecosystem survey name to the IUCN Global Ecosystem Typology: 90m Best-Candidate Spatial Synthesis
 
 **Version:** \#TODO add Zenodo DOI and version number as badge.
-**Release Date:** 2026-11-12\
+**Release Date:** 2026-12-14\
 **Dataset License:** [CC BY
 4.0](https://creativecommons.org/licenses/by/4.0/) (with source spatial
 data attribution to (ecosystem survey name) under ecosystem survey data
