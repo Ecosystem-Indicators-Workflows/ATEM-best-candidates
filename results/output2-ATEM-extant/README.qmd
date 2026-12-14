@@ -135,10 +135,10 @@ mapped_area_km2 <- mapped_pixels * pixel_km2
 # `r zenodo_meta$title`
 
 **Version:** `r zenodo_meta$version`<br/>
-**Release Date:** `r format(Sys.Date(), "%Y-%m-%d")`<br/>
+**Release Date:** `r zenodo_meta$publication_date`<br/>
 **Dataset License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (with source spatial data attribution to the NSW State Vegetation Type Map, © State Government of NSW and NSW Department of Climate Change, Energy, the Environment and Water 2020; Creative Commons Attribution 4.0)<br/>
 **Code License:** MIT<br/>
-**Workflow Repository:** <https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates>
+**Workflow Repository:** `r datapkg$homepage`
 
 > *Note: This `README.md` is dynamically generated from [`README.qmd`](README.qmd) by inspecting the output GeoTIFFs and CSV tables. To update all statistics after regenerating the data, run `quarto render results/output1-best-candidate-raster/README.qmd`.*
 
