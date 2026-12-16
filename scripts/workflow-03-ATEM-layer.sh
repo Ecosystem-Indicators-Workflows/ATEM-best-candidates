@@ -1,25 +1,54 @@
-SRC_PRE=results/output1-mosaic-best-candidates/ATEM-best-candidates-mosaic.tiff
-SCR_LUL=$HOME/proyectos/EIW/ALUM-XREF/results/output1-landuse-overlay/ALUM-xref-target.tiff
-# TGT_PRE=results/preliminaries/NSWPCT-xref-target.tiff
-TGT_LUL=results/output2-ATEM-extant/ALUM-xref-target-ATEM.tiff
-TGT_COMB=results/output2-ATEM-extant/ATEM-extant-EFG.tiff
+#!/bin/bash
 
-mkdir -p results/output2-ATEM-extant/
+set -euo pipefail
 
-gdalinfo $SRC_PRE | grep -E "Size is|Pixel Size|NoData"
-gdalinfo $SCR_LUL | grep -E "Size is|Pixel Size|NoData"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-gdalinfo $SRC_PRE | awk '/Upper Left|Lower Right/'
-# Crop and align B to A
+SRC_PRE="$REPO_ROOT/results/output1-mosaic-best-candidates/ATEM-best-candidates-mosaic.tiff"
+ALUM_XREF_TIFF="${ALUM_XREF_TIFF:?Set ALUM_XREF_TIFF to the path of the ALUM cross-reference raster}"
+TGT_LUL="$REPO_ROOT/results/output2-ATEM-extant/ALUM-xref-target-ATEM.tiff"
 
- gdalwarp \
-  -t_srs "$(gdalsrsinfo -o wkt $SRC_PRE)" \
-  -tr 90.000000000000000 -90.000000000000000 \
-  -te  -1886130 -4859897 2124090 -1010417    \
-  -tap \
+if [[ ! -f "$SRC_PRE" ]]; then
+  printf 'Required mosaic raster not found: %s\n' "$SRC_PRE" >&2
+  exit 1
+fi
+if [[ ! -f "$ALUM_XREF_TIFF" ]]; then
+  printf 'ALUM cross-reference raster not found: %s\n' "$ALUM_XREF_TIFF" >&2
+  exit 1
+fi
+
+mkdir -p "$(dirname "$TGT_LUL")"
+
+gdalinfo "$SRC_PRE" | grep -E "Size is|Pixel Size|NoData"
+gdalinfo "$ALUM_XREF_TIFF" | grep -E "Size is|Pixel Size|NoData"
+
+GRID="$(gdalinfo -json "$SRC_PRE" | python3 -c '
+import json
+import sys
+
+info = json.load(sys.stdin)
+x_origin, x_resolution, x_rotation, y_origin, y_rotation, y_resolution = info["geoTransform"]
+if x_rotation != 0 or y_rotation != 0 or x_resolution <= 0 or y_resolution >= 0:
+    raise SystemExit("Expected a north-up raster with positive x and negative y resolution")
+
+width, height = info["size"]
+xmin = x_origin
+ymax = y_origin
+xmax = xmin + width * x_resolution
+ymin = ymax + height * y_resolution
+print(xmin, ymin, xmax, ymax, width, height)
+')"
+read -r XMIN YMIN XMAX YMAX WIDTH HEIGHT <<< "$GRID"
+
+gdalwarp \
+  -t_srs "$(gdalsrsinfo -o wkt "$SRC_PRE")" \
+  -te "$XMIN" "$YMIN" "$XMAX" "$YMAX" \
+  -ts "$WIDTH" "$HEIGHT" \
   -r near \
   -dstnodata 255 \
-  $SCR_LUL $TGT_LUL -overwrite
+  -overwrite \
+  "$ALUM_XREF_TIFF" "$TGT_LUL"
 
 
 #  gdalwarp \

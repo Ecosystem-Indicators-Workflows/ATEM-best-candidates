@@ -60,7 +60,7 @@ ext_bbox <- as.vector(ext(r_target)) # xmin, xmax, ymin, ymax
 
 # Frequency tables from rasters (the target raster is categorical: values are labels)
 freq_target <- as_tibble(freq(r_target)) |>
-    transmute(label = as.character(value), count)
+    dplyr::mutate(label = as.character(value), count, .keep = "none")
 # freq_supp <- as_tibble(freq(r_supp)) |> select(value, count)
 # memb_minmax <- as.numeric(minmax(r_memb))
 
@@ -135,10 +135,10 @@ mapped_area_km2 <- mapped_pixels * pixel_km2
 # `r zenodo_meta$title`
 
 **Version:** `r zenodo_meta$version`<br/>
-**Release Date:** `r format(Sys.Date(), "%Y-%m-%d")`<br/>
+**Release Date:** `r zenodo_meta$publication_date`<br/>
 **Dataset License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (with source spatial data attribution to the NSW State Vegetation Type Map, © State Government of NSW and NSW Department of Climate Change, Energy, the Environment and Water 2020; Creative Commons Attribution 4.0)<br/>
 **Code License:** MIT<br/>
-**Workflow Repository:** <https://github.com/Ecosystem-Indicators-Workflows/NSWPCT-XREF>
+**Workflow Repository:** `r datapkg$homepage`
 
 > *Note: This `README.md` is dynamically generated from [`README.qmd`](README.qmd) by inspecting the output GeoTIFFs and CSV tables. To update all statistics after regenerating the data, run `quarto render results/output1-best-candidate-raster/README.qmd`.*
 
@@ -214,10 +214,11 @@ recinfo |>
             str_replace(" to the IUCN Global Ecosystem Typology: 90 m best-candidate spatial synthesis", "") |>
             str_replace("Cross-referencing ", "")
     ) |>
-    transmute(
+    mutate(
         text = glue::glue(
             '- {short} (version {version}, {if_else(published,"published on","draft created on")} {format(created, "%d %b %Y")})\n'
-        )
+        ),
+        .keep = "none"
     ) |>
     pull()
 ```
@@ -247,7 +248,7 @@ Spatial grid for the Geotiff file:
 
 ---
 
-## 4. Lookup Table: Target Pixel Values 
+## 4. Lookup Table: Target Pixel Values
 
 Work in progress
 

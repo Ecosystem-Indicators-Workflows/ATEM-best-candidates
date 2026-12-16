@@ -23,12 +23,12 @@ if (!dir.exists(out_dir)) {
 # input_files <- list.files(gisdata_dir, recursive = TRUE, full.names = TRUE)
 # output_files <- c(
 #   "ATEM-best-candidates-table.csv",
-#   "ATEM-best-candidates-mosaic.tif",
+#   "ATEM-best-candidates-mosaic.tiff",
 #   "IUCN-GET-pixel-lookup.csv",
 #   "ATEM-best-candidates.clr",
 #   "ATEM-best-candidates.qml",
-#   "ATEM-best-candidates.tif",
-#   "ATEM-best-candidates.tif.vat.dbf"
+#   "ATEM-best-candidates.tiff",
+#   "ATEM-best-candidates.tiff.vat.dbf"
 # )
 # output_files <- file.path(out_dir, output_files)
 # names(output_files) <- c(

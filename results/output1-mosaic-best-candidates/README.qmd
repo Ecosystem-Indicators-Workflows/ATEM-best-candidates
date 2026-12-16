@@ -42,7 +42,7 @@ efg_lut <- read_csv(
 # `r zenodo_meta$title`
 
 **Version:** `r zenodo_meta$version`<br/>
-**Release Date:** `r format(Sys.Date(), "%Y-%m-%d")`<br/>
+**Release Date:** `r zenodo_meta$publication_date`<br/>
 **Dataset License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (with source spatial data from different sources)<br/>
 **Code License:** MIT<br/>
 **Workflow Repository:** `r datapkg$homepage`
@@ -152,7 +152,7 @@ Work in progress
 
 ---
 
-## 4. Lookup Table: Target Pixel Values 
+## 4. Lookup Table: Target Pixel Values
 
 Work in progress
 

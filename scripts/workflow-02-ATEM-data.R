@@ -8,7 +8,7 @@ library(ecoSynthesis)
 library(fasterRaster)
 
 grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS
-faster(grassDir = grassDir)
+faster(grassDir = grassDir) # extra args: cores = 8, memory = 20480
 
 #| label: Custom functions and options
 source(here::here("scripts", "functions.R"))
@@ -241,6 +241,7 @@ mosaic_raster <- fast(output_files["mosaic_tiff"], rastOrVect = "rast")
 mask_raster <- mosaic_raster %in% exclude_pixels
 
 target_raster <- mask(mosaic_raster, mask_raster, maskvalue = 0)
+target_raster <- as.int(target_raster)
 
 
 pixel_counts <- freq(target_raster)
@@ -293,11 +294,6 @@ qml_entries <- efg_lookup_tbl |>
 writeLines(qml_lines(qml_entries), output_files["target_qml_style"])
 
 
-ctab <- efg_info |>
-  filter(EFG %in% efg_lookup_tbl$EFG) |>
-  transmute(value = efg_pixel_value, color = efg_hex_code)
-# coltab(target_raster) <- ctab
-
 raster_attributes <- efg_lookup_tbl |>
   transmute(
     id = value,
@@ -319,10 +315,56 @@ cat(sprintf(" write output..."))
 writeRaster(
   target_raster,
   output_files["target_tiff"],
-  datatype = "INT1U",
+  datatype = "integer",
   overwrite = TRUE
 )
 
+gdal_bin <- Sys.getenv("GDAL_BIN", unset = "")
+conda_gdal_bin <- file.path(Sys.getenv("CONDA_PREFIX"), "bin", "gdal")
+if (!nzchar(gdal_bin) && nzchar(Sys.getenv("CONDA_PREFIX")) &&
+    file.exists(conda_gdal_bin)) {
+  gdal_bin <- conda_gdal_bin
+}
+if (!nzchar(gdal_bin)) {
+  gdal_bin <- unname(Sys.which("gdal"))
+}
+if (!nzchar(gdal_bin)) {
+  stop(
+    "GDAL CLI not found. Set GDAL_BIN to the GDAL 3.13+ executable.",
+    call. = FALSE
+  )
+}
+
+gdal_edit_help <- system2(
+  gdal_bin,
+  args = c("raster", "edit", "--help"),
+  stdout = TRUE,
+  stderr = TRUE
+)
+if (!any(grepl("--color-map", gdal_edit_help, fixed = TRUE))) {
+  stop(
+    "The GDAL CLI found at `",
+    gdal_bin,
+    "` does not support `gdal raster edit --color-map`. ",
+    "Set GDAL_BIN to the GDAL 3.13+ executable, such as ",
+    "`$CONDA_PREFIX/bin/gdal`.",
+    call. = FALSE
+  )
+}
+
+color_table_status <- system2(
+  gdal_bin,
+  args = c(
+    "raster",
+    "edit",
+    "--color-map",
+    shQuote(unname(output_files["target_clr_table"])),
+    shQuote(unname(output_files["target_tiff"]))
+  )
+)
+if (!identical(color_table_status, 0L)) {
+  stop("GDAL could not apply the color table to the output raster.")
+}
 
 ### Export value attribute table AFTER creating the raster, otherwise it will be deleted
 

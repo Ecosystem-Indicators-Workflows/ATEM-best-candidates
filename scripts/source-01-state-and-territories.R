@@ -9,13 +9,12 @@ dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 # If files are public, this should work
 ## download_zenodo('https://doi.org/10.5281/zenodo.24398850', path = output_dir)
 
-readRenviron("~/.Renviron")
 token_var <- "ZENODO_TOKEN"
 token <- Sys.getenv(token_var)
 if (!nzchar(token)) {
   stop(
     sprintf(
-      "Missing API token: environment variable `%1$s` is not set.\nAdd `%1$s=\"...\"` to ~/.Renviron and restart R.",
+      "Missing API token: environment variable `%1$s` is not set.\nSet it in the repository's .Renviron or in the process environment before running this script from the repository root.",
       token_var
     ),
     call. = FALSE
@@ -48,10 +47,92 @@ ids <- c(
   ACT = "25033823"
 )
 linkinfo <- recinfo <- tibble()
+record_info_path <- here::here("data", "metadata", "zenodo-record-information.csv")
+previous_recinfo <- if (file.exists(record_info_path)) {
+  read_csv(record_info_path, show_col_types = FALSE)
+} else {
+  tibble(id = character(), version = character())
+}
+
+file_matches_metadata <- function(path, expected_size, expected_checksum) {
+  if (!file.exists(path)) {
+    return(FALSE)
+  }
+
+  actual_size <- file.info(path)$size
+  if (!is.na(expected_size) && actual_size != expected_size) {
+    return(FALSE)
+  }
+
+  if (!is.null(expected_checksum) && nzchar(expected_checksum)) {
+    expected_checksum <- sub(
+      "^md5:",
+      "",
+      expected_checksum,
+      ignore.case = TRUE
+    )
+    actual_checksum <- unname(tools::md5sum(path))
+    if (!identical(tolower(actual_checksum), tolower(expected_checksum))) {
+      return(FALSE)
+    }
+  }
+
+  TRUE
+}
+
+download_zenodo_file <- function(url, dest, expected_size, expected_checksum) {
+  tmp <- tempfile(
+    pattern = paste0(".", basename(dest), "-"),
+    tmpdir = dirname(dest)
+  )
+  on.exit(unlink(tmp), add = TRUE)
+
+  resp <- GET(
+    url = URLencode(url),
+    add_headers(Authorization = paste("Bearer", token)),
+    write_disk(tmp, overwrite = TRUE)
+  )
+  stop_for_status(resp)
+
+  if (!file_matches_metadata(tmp, expected_size, expected_checksum)) {
+    stop(
+      "Downloaded file failed size or checksum validation: ",
+      dest,
+      call. = FALSE
+    )
+  }
+
+  if (file.exists(dest) && !file.remove(dest)) {
+    stop("Could not replace the incomplete file: ", dest, call. = FALSE)
+  }
+  if (!file.rename(tmp, dest)) {
+    stop("Could not move the validated download into place: ", dest, call. = FALSE)
+  }
+
+  resp
+}
+
 for (id in ids) {
   rec <- zenodo$getDepositionById(id)
 
-  if (is.null(rec)) {
+  if (inherits(rec, "ZenodoException") && rec$status == 404) {
+    rec <- zenodo$getDepositionByConceptId(id)
+  }
+
+  if (is.null(rec) || inherits(rec, "ZenodoException")) {
+    if (inherits(rec, "ZenodoException")) {
+      warning(
+        sprintf(
+          "Could not fetch record %s (HTTP %s): %s",
+          id,
+          rec$status,
+          rec$message
+        ),
+        call. = FALSE
+      )
+      next
+    }
+
     warning("Could not fetch record: ", id)
     next
   }
@@ -69,6 +150,21 @@ for (id in ids) {
       version = rec$metadata$version
     )
   )
+  previous_record <- previous_recinfo |>
+    filter(as.character(id) == as.character(rec$getId()))
+  current_version <- as.character(rec$metadata$version)
+  version_matches <- nrow(previous_record) == 1L &&
+    !is.na(previous_record$version[[1]]) &&
+    identical(as.character(previous_record$version[[1]]), current_version)
+  version_mismatch <- !version_matches
+  if (version_mismatch) {
+    message(
+      "Zenodo version changed or is not recorded for concept ",
+      rec$getId(),
+      "; downloading its files."
+    )
+  }
+
   rlinks <- bind_rows(lapply(rec$metadata$related_identifiers, function(x) {
     as.data.frame(x)
   }))
@@ -93,24 +189,31 @@ for (id in ids) {
     dl_url <- f$links$content %||% f$links$download %||% f$download
     fname <- f$key %||% f$filename
     dest <- file.path(download_dir, basename(fname))
+    expected_size <- suppressWarnings(as.numeric(f$filesize))
+    if (length(expected_size) != 1L || is.na(expected_size)) {
+      expected_size <- NA_real_
+    }
+    expected_checksum <- f$checksum
+    if (is.null(expected_checksum) || is.na(expected_checksum) ||
+        !nzchar(expected_checksum)) {
+      expected_checksum <- NULL
+    }
 
-    if (!file.exists(dest)) {
-      resp <- GET(
-        url = URLencode(dl_url),
-        add_headers(Authorization = paste("Bearer", token)),
-        write_disk(dest, overwrite = FALSE)
-      )
-
-      stop_for_status(resp)
-      message("Downloaded: ", dest)
+    if (!version_mismatch &&
+        file_matches_metadata(dest, expected_size, expected_checksum)) {
+      message("File found and validated: ", dest)
     } else {
-      message("File found: ", dest)
+      if (file.exists(dest)) {
+        message("Existing file is stale, incomplete, or invalid; downloading again: ", dest)
+      }
+      download_zenodo_file(dl_url, dest, expected_size, expected_checksum)
+      message("Downloaded: ", dest)
     }
   }
 }
 write_csv(
   recinfo,
-  here::here("data", "metadata", "zenodo-record-information.csv")
+  record_info_path
 )
 write_csv(
   linkinfo,
