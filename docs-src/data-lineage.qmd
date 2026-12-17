@@ -1,0 +1,55 @@
+```{r}
+library(here)
+library(readr)
+#library(glue)
+library(stringr)
+library(dplyr)
+
+
+recinfo <- read_csv(here::here(
+  "data",
+  "metadata",
+  "zenodo-record-information.csv"
+))
+```
+
+```{r}
+#| results: asis
+recinfo |>
+  mutate(
+    short = str_replace(
+      title,
+      " to the IUCN Global Ecosystem Typology: 90m Best-Candidate Spatial Synthesis",
+      ""
+    ) |>
+      str_replace("Cross-referencing ", "")
+  ) |>
+  transmute(
+    text = glue::glue(
+      '- {short} (version {version}, {if_else(published,"published on","draft created on")} {format(created, "%d %b %Y")})\n'
+    )
+  ) |>
+  pull()
+```
+
+```{r}
+#| eval: false
+linkinfo <- read_csv(here::here(
+  "data",
+  "metadata",
+  "zenodo-links-information.csv"
+))
+
+linkinfo |>
+  filter(relation_type.id %in% "isderivedfrom") |>
+  select(id, resource_type.title.en, identifier)
+
+
+# Only datasets
+linkinfo |>
+  filter(
+    relation_type.id %in% "isderivedfrom",
+    resource_type.title.en %in% "Dataset"
+  ) |>
+  select(id, identifier)
+```

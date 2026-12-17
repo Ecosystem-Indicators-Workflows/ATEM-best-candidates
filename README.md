@@ -4,14 +4,13 @@
 
 # Cross-referencing ecosystem survey name to the IUCN Global Ecosystem Typology: 90m Best-Candidate Spatial Synthesis
 
-**Version:** \#TODO add Zenodo DOI and version number as badge.
-**Release Date:** 2026-11-12\
-**Dataset License:** [CC BY
+**Version:** 0.1.2
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24671588.svg)](https://doi.org/10.5281/zenodo.24671588)<br/>
+**Release Date:** 2026-12-14<br/> **Dataset License:** [CC BY
 4.0](https://creativecommons.org/licenses/by/4.0/) (with source spatial
 data attribution to (ecosystem survey name) under ecosystem survey data
-license) **Code License:** MIT\
-**Workflow Repository:**
-<https://github.com/Ecosystem-Indicators-Workflows/TEMPLATE-XREF>
+license)<br/> **Code License:** MIT<br/> **Workflow Repository:**
+<https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates><br/>
 
 > *Note: This `README.md` is dynamically generated from
 > [`README.qmd`](README.qmd) by inspecting the output GeoTIFFs and CSV
@@ -61,69 +60,3 @@ including commented sections for main references and for software
 references. Case-study specifc references are to be recorded in
 `references/additional.bib`, including sections for data sources and
 other case-study specific references.
-
-# Repository Checklist
-
-<!-- Delete this section once you have completed the checklist.  -->
-
-- [ ] Update `CITATION.cff` with the correct title and authorship
-  information.
-- [ ] Update `README.qmd` with the correct title and authorship
-  information in the YAML header and the `params$variable` variables.
-- [ ] Update `additional.bib` with all case-study specific dataset or
-  other references (including input and output datasets), for example:
-
-<!-- -->
-
-    @dataset{OUTPUT1_best_candidate,
-      author       = {Ferrer-Paris, J. R. and
-                      Tozer, Mark G. and
-                      Gould, Elliot and
-                      Singh, Abhimanyu Raj and
-                      Balmer, Jayne and
-                      Kitchener, Anne and
-                      Latinovic, Adelina and
-                      Keith, David A.},
-      title        = {Cross-referencing Tasmanian vegetation map (TASVEG
-                       5.0) to the IUCN Global Ecosystem Typology: 90m
-                       Best-Candidate Spatial Synthesis
-                      },
-      month        = nov,
-      year         = 2026,
-      publisher    = {Zenodo},
-      version      = {0.1.0},
-    }
-
-<!-- FAIR:START -->
-## FAIR assessment
-
-[![FAIR checklist badge](https://fairsoftwarechecklist.net/badge.svg)](https://fairsoftwarechecklist.net/v0.2?f=11&a=00112&i=21201&r=023) ![EIW FAIR score](https://img.shields.io/badge/EIW%20FAIR-17%2F33-orange)
-
-**17 / 33 points · 5 / 15 questions at EIW target** · not yet at EIW minimum
-
-| Principle | Score | EIW target |
-|---|---|---|
-| Findable | 2 / 4 (50%) | 4 / 4 |
-| Accessible | 4 / 10 (40%) | 10 / 10 |
-| Interoperable | 6 / 12 (50%) | 12 / 12 |
-| Reusable | 5 / 7 (71%) | 6 / 7 |
-
-<details><summary>Gaps to close (10)</summary>
-
-- **f:q0 Indexed by search engines** (1 / 3): Not public, so not indexed
-- **a:q0 Identifier gives a copy** (0 / 3): Repo is private: others cannot download it
-- **a:q1 Persistent identifier (DOI)** (0 / 2): No DOI: a GitHub URL can move or vanish
-- **a:q4 Identifier in metadata** (2 / 3): No DOI in CITATION.cff
-- **i:q0 Open, domain-common formats** (2 / 3): No open geospatial formats (GeoTIFF/COG, GeoPackage)
-- **i:q1 Versioning scheme** (1 / 2): Versions do not follow vX.Y.Z
-- **i:q2 Dependencies specified** (2 / 3): Versions not pinned (add renv.lock)
-- **i:q3 Links to related software** (0 / 2): No links to related software (CITATION.cff references)
-- **i:q4 Links to related data** (1 / 2): No data references in CITATION.cff (add input DOIs)
-- **r:q0 Executable** (0 / 1): Missing: pinned dependencies
-
-</details>
-
-![FAIR scores per question](fair/fair-scores.png)
-
-<sub>Updated 2026-12-10 from commit `2dfdd55` by `.fair/fair_check.R`. Edit `.fair/fair-checklist.yml`, not this block.</sub>
-<!-- FAIR:END -->

@@ -25,6 +25,8 @@ library(here)
 library(httr)
 
 # Paths and config
+library(dplyr)
+library(readr)
 output_dir <- here::here("data/source-data")
 token_var <- "ZENODO_TOKEN"
 
@@ -48,7 +50,7 @@ token <- Sys.getenv(token_var)
 if (!nzchar(token)) {
   stop(
     sprintf(
-      "Missing API token: environment variable `%1$s` is not set.\nAdd `%1$s=\"...\"` to ~/.Renviron and restart R.",
+      "Missing API token: environment variable `%1$s` is not set.\nSet it in the repository's .Renviron or in the process environment before running this script from the repository root.",
       token_var
     ),
     call. = FALSE
@@ -68,13 +70,78 @@ zenodo <- ZenodoManager$new(
 #   exact = TRUE
 # )
 
+ids <- c(
+  WA = "24207312",
+  NSW = "24398850",
+  TAS = "24034201",
+  NT = "24462545",
+  QLD = "24522285",
+  SA1 = "24603462",
+  SA2 = "24603390",
+  VIC = "24660477",
+  ACT = "25033823"
+)
 for (id in ids) {
   rec <- zenodo$getDepositionById(id)
 
-  if (is.null(rec)) {
+  if (inherits(rec, "ZenodoException") && rec$status == 404) {
+    rec <- zenodo$getDepositionByConceptId(id)
+  }
+
+  if (is.null(rec) || inherits(rec, "ZenodoException")) {
+    if (inherits(rec, "ZenodoException")) {
+      warning(
+        sprintf(
+          "Could not fetch record %s (HTTP %s): %s",
+          id,
+          rec$status,
+          rec$message
+        ),
+        call. = FALSE
+      )
+      next
+    }
+
     warning("Could not fetch record: ", id)
     next
   }
+
+  recinfo <- bind_rows(
+    recinfo,
+    tibble(
+      concept_id = rec$getConceptId(),
+      id = rec$getId(),
+      published = rec$is_published,
+      draft = rec$is_draft,
+      created = rec$created,
+      updated = rec$updated,
+      title = rec$metadata$title,
+      version = rec$metadata$version
+    )
+  )
+  previous_record <- previous_recinfo |>
+    filter(as.character(id) == as.character(rec$getId()))
+  current_version <- as.character(rec$metadata$version)
+  version_matches <- nrow(previous_record) == 1L &&
+    !is.na(previous_record$version[[1]]) &&
+    identical(as.character(previous_record$version[[1]]), current_version)
+  version_mismatch <- !version_matches
+  if (version_mismatch) {
+    message(
+      "Zenodo version changed or is not recorded for concept ",
+      rec$getId(),
+      "; downloading its files."
+    )
+  }
+
+  rlinks <- bind_rows(lapply(rec$metadata$related_identifiers, function(x) {
+    as.data.frame(x)
+  }))
+  rlinks$id <- rec$getId()
+  linkinfo <- bind_rows(
+    linkinfo,
+    rlinks
+  )
 
   # 3. Check available files on the record
   rec$listFiles(pretty = TRUE)
@@ -91,18 +158,33 @@ for (id in ids) {
     dl_url <- f$links$content %||% f$links$download %||% f$download
     fname <- f$key %||% f$filename
     dest <- file.path(download_dir, basename(fname))
+    expected_size <- suppressWarnings(as.numeric(f$filesize))
+    if (length(expected_size) != 1L || is.na(expected_size)) {
+      expected_size <- NA_real_
+    }
+    expected_checksum <- f$checksum
+    if (is.null(expected_checksum) || is.na(expected_checksum) ||
+        !nzchar(expected_checksum)) {
+      expected_checksum <- NULL
+    }
 
-    if (!file.exists(dest)) {
-      resp <- GET(
-        url = URLencode(dl_url),
-        add_headers(Authorization = paste("Bearer", token)),
-        write_disk(dest, overwrite = FALSE)
-      )
-
-      stop_for_status(resp)
-      message("Downloaded: ", dest)
+    if (!version_mismatch &&
+        file_matches_metadata(dest, expected_size, expected_checksum)) {
+      message("File found and validated: ", dest)
     } else {
-      message("File found: ", dest)
+      if (file.exists(dest)) {
+        message("Existing file is stale, incomplete, or invalid; downloading again: ", dest)
+      }
+      download_zenodo_file(dl_url, dest, expected_size, expected_checksum)
+      message("Downloaded: ", dest)
     }
   }
 }
+write_csv(
+  recinfo,
+  record_info_path
+)
+write_csv(
+  linkinfo,
+  here::here("data", "metadata", "zenodo-links-information.csv")
+)

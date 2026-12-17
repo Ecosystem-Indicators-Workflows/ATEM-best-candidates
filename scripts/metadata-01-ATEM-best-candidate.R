@@ -24,7 +24,7 @@ library(here)
 # Helper functions
 source(here::here("scripts/functions.R"))
 
-out_dir <- here::here("results/output2-NSW-extant")
+out_dir <- here::here("results/output1-mosaic-best-candidates")
 if (!dir.exists(out_dir)) {
   dir.create(out_dir, recursive = TRUE)
 }
@@ -33,8 +33,8 @@ if (!dir.exists(out_dir)) {
 
 # Get data from here:
 # codemeta <- read_json(here::here("codemeta.json"))
-codeRepository <- "https://github.com/Ecosystem-Indicators-Workflows/ALUM-XREF"
-version <- "0.1.0"
+codeRepository <- "https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates"
+version <- "0.1.2"
 
 # Update these:
 metadata <- read_json(here::here("results/template-zenodo.json"))
@@ -49,10 +49,11 @@ datapkg_out <- here::here(out_dir, "datapackage.json")
 
 input_filenames <- c(
   efg_lookup_file = "IUCN-GET-pixel-lookup.csv",
-  xref_tiff_file = "ATEM-best-candidates.tif",
+  best_tbl_file = "ATEM-best-candidates-table.csv",
+  xref_tiff_file = "ATEM-best-candidates.tiff",
   xref_clr_file = "ATEM-best-candidates.clr",
-  xref_aux_file = "ATEM-best-candidates.tif.aux.xml",
-  xref_vat_file = "ATEM-best-candidates.tif.vat.dbf",
+  xref_aux_file = "ATEM-best-candidates.tiff.aux.xml",
+  xref_vat_file = "ATEM-best-candidates.tiff.vat.dbf",
   xref_qml_file = "ATEM-best-candidates.qml"
 )
 input_files <- here::here(out_dir, input_filenames)
@@ -69,27 +70,30 @@ efg_lookup_filename <- input_filenames["efg_lookup_file"]
 
 efg_lookup_tbl <- read_csv(input_files["efg_lookup_file"])
 r_target <- rast(input_files["xref_tiff_file"])
+xref_best_tbl <- read_csv(input_files["best_tbl_file"])
 
+
+total_experts <- max(xref_best_tbl$total_interp, na.rm = TRUE)
+nr_sid <- n_distinct(xref_best_tbl$source_id)
+nr_tid <- n_distinct(xref_best_tbl$target_id)
+nr_eligible <- xref_best_tbl |>
+  filter(eligible) |>
+  pull(source_id) |>
+  n_distinct()
+nr_assigned <- xref_best_tbl |>
+  filter(!is.na(target_id)) |>
+  pull(source_id) |>
+  n_distinct()
+
+min_memb <- min(xref_best_tbl$prop_memb, na.rm = TRUE)
+max_memb <- max(xref_best_tbl$prop_memb, na.rm = TRUE)
+min_supporting <- min(xref_best_tbl$supporting, na.rm = TRUE)
+max_supporting <- max(xref_best_tbl$supporting, na.rm = TRUE)
 
 ## ----- resources for datapackage -----
 
 rs <- list()
 
-
-# nr_pct_list <- xref_best_tbl |>
-#   dplyr::filter(in_pct_list, eligible) |>
-#   n_distinct("PCTID")
-# nr_pct_extra <- how_many_units - nr_pct_list
-# nr_assigned <- xref_best_tbl |>
-#   dplyr::filter(!is.na(EFG)) |>
-#   n_distinct("PCTID")
-# nr_assigned_map <- xref_best_tbl |>
-#   dplyr::filter(!is.na(EFG), on_map) |>
-#   n_distinct("PCTID")
-# total_rounds <- max(the_round, na.rm = TRUE)
-# nr_eligible <- xref_best_tbl |>
-#   dplyr::filter(eligible) |>
-#   n_distinct("PCTID")
 nr_targets <- n_distinct(efg_lookup_tbl$EFG, na.rm = TRUE)
 
 # Spatial grid statistics
@@ -104,11 +108,9 @@ crs_label <- sprintf(
 res_xy <- res(r_target)
 
 pixel_km2 <- prod(res_xy) / 1e6
-pixel_ha <- prod(res_xy) / 1e4 #TODO: check downstream usage, does not appear to be used
 n_rows <- nrow(r_target)
 n_cols <- ncol(r_target)
 n_bands <- nlyr(r_target)
-total_cells <- ncell(r_target) #TODO: check downstream usage, does not appear to be used
 ext_bbox <- as.vector(ext(r_target)) # xmin, xmax, ymin, ymax
 
 dimensions <- list(
@@ -128,69 +130,60 @@ datapkg$spatial <-
 
 ### ----- 'Cross-reference summary' (`xref_best_tbl`) datapackage resource -----
 
-# descriptions <- c(
-#   PCTID = "Plant Community Type (PCT) identifier in the NSW Master List of PCTs (release C3.0, under prep.) for the source units.",
-#   PCTName = "Name of the Plant Community Type.",
-#   status = "PCT status in the NSW Master List of PCTs (Approved or Decommissioned).",
-#   eligible = "Whether the source unit is eligible for cross-referencing to an ecosystem concept in the IUCN GET (TRUE for PCTs with status Approved).",
-#   in_pct_list = "Whether the PCT is in the NSW Master List of PCTs (release C3.0).",
-#   on_map = "Whether the PCT is present in the SVTM Preclearing map (release C3.0).",
-#   class = "Vegetation class of the PCT (NSW Master List).",
-#   formation = "Vegetation formation of the PCT (NSW Master List).",
-#   EFG = "Best-candidate IUCN Global Ecosystem Typology Level 3 Ecosystem Functional Group code (e.g., T2.5). Empty when no interpreter cross-referenced the PCT.",
-#   efg_name = "Full name of the best-candidate IUCN GET Ecosystem Functional Group.",
-#   efg_pixel_value = glue::glue(
-#     "Standard integer pixel value used in {xref_tiff_filename} and the Global Ecosystems Atlas (geco package)."
-#   ),
-#   efg_hex_code = "Standard hexadecimal color code (#RRGGBB) for the EFG from the geco package.",
-#   efg_rgb_code = "Comma-separated RGB color values (R,G,B) for the EFG.",
-#   round = glue::glue(
-#     "Expert elicitation round number used for synthesis ({the_round} = revised assessment after group discussion)."
-#   ),
-#   prop_memb = glue::glue(
-#     "Proportion of total Round {the_round} membership values across all interpreters assigned to the best-candidate EFG (0 to 1)."
-#   ),
-#   total_memb = cli::pluralize(
-#     "Sum of membership values across all interpreters for the PCT in Round {the_round} (data range: {min_memb} to {max_memb} indicates errors, should be equal to {total_experts * 1.0} when {total_experts} interpreter{?s} assessed the unit with weight{?s} summing to 1)."
-#   ),
-#   supporting = cli::pluralize(
-#     "Number of interpreters in Round {the_round} who assigned a non-zero membership (> 0) to the best-candidate EFG (range: {min_supporting} to {max_supporting}).",
-#     "{qty(as.integer(min_supporting == max_supporting))} {?Not every} interpreter assessed every PCT."
-#   ),
-#   total_interp = pluralize(
-#     "Number of interpreters who assessed the PCT (1 to {total_experts}). {?Not every} interpreter assessed every PCT."
-#   )
-# )
+descriptions <- c(
+  state = "Name of State or Territory",
+  source_class = "Name of the type of unit used in the source classification",
+  source_id = "Identifier of the unit the source classification",
+  source_desc = "Name or short description of the unit in the source classification",
+  eligible = "Whether the source unit is eligible for cross-referencing to an ecosystem concept in the IUCN GET (TRUE or FALSE).",
+  target_id = "Best-candidate IUCN Global Ecosystem Typology Level 3 Ecosystem Functional Group code (e.g., T2.5). Empty when no interpreter cross-referenced the source unit.",
+  target_desc = "Full name of the best-candidate IUCN GET Ecosystem Functional Group.",
+  round = glue::glue(
+    "Expert elicitation round number used for synthesis (values larger than one mean the assessment was revised after group discussions)."
+  ),
+  total_interp = pluralize(
+    "Number of interpreters who assessed the source unit (1 to {total_experts})."
+  ),
+  prop_memb = glue::glue(
+    "Proportion of total membership values across all interpreters in the selected round assigned to the best-candidate EFG (0 to 1)."
+  ),
+  total_memb = cli::pluralize(
+    "Sum of membership values across all interpreters for the source unit in the selected round (data range: {min_memb} to {max_memb}, should be equal to {total_experts * 1.0} when {total_experts} interpreter{?s} assessed the unit with weight{?s} summing to 1)."
+  ),
+  supporting = cli::pluralize(
+    "Number of interpreters in the selected round who assigned a non-zero membership (> 0) to the best-candidate EFG (range: {min_supporting} to {max_supporting})."
+  )
+)
 
-# finfo <- input_files_info |> slice(match("xref_best_file", shortname))
+finfo <- input_files_info |> slice(match("best_tbl_file", shortname))
 
-# rs[[1]] <- list(
-#   name = "Crossreference summary",
-#   path = finfo$file_name,
-#   profile = "tabular-data-resource",
-#   format = "csv",
-#   mediatype = "text/csv",
-#   hash = unname(finfo$md5sum),
-#   encoding = guess_encoding(names(finfo$md5sum))$encoding[1],
-#   description = glue::glue(
-#     "Synthesised best-candidate cross-reference table linking all {nr_pct_list} PCTs of the NSW Master List (release C3.0, under prep.), as well as {nr_pct_extra} PCTs not in that list, to IUCN GET Level 3 Ecosystem Functional Groups from Round {total_rounds} expert elicitation. {nr_assigned} were assigned, of which {nr_assigned_map} were mapped."
-#   ),
-#   schema = list(
-#     primaryKey = "PCTID",
-#     fields = list_schema_fields_tbl(xref_best_tbl, descriptions)
-#   )
-# )
+rs[[1]] <- list(
+  name = "Crossreference summary",
+  path = finfo$file_name,
+  profile = "tabular-data-resource",
+  format = "csv",
+  mediatype = "text/csv",
+  hash = unname(finfo$md5sum),
+  encoding = guess_encoding(names(finfo$md5sum))$encoding[1],
+  description = glue::glue(
+    "Synthesised best-candidate cross-reference table linking {nr_sid} source units to {nr_tid} IUCN GET Level 3 Ecosystem Functional Groups from selected rounds of expert elicitation. {nr_eligible} were eligible for cross-referencing and {nr_assigned} were assigned."
+  ),
+  schema = list(
+    primaryKey = "source_id",
+    fields = list_schema_fields_tbl(xref_best_tbl, descriptions)
+  )
+)
 
 ### ----- 'EFG Lookup Table' (`efg_lookup_tbl`) datapackage resource -----
 
-min_pixel <- min(efg_lookup_tbl$Value)
-max_pixel <- max(efg_lookup_tbl$Value)
+min_pixel <- min(efg_lookup_tbl$value)
+max_pixel <- max(efg_lookup_tbl$value)
 
 descriptions <- c(
-  Value = glue::glue(
+  value = glue::glue(
     "Integer pixel value encoded in {xref_tiff_filename} ({min_pixel} to {max_pixel})."
   ),
-  Counts = "Number of raster cells per Ecosystem Functional Group",
+  count = "Number of raster cells per Ecosystem Functional Group",
   EFG = "IUCN GET Level 3 Ecosystem Functional Group code (e.g., T2.3, TF1.6).",
   efg_name = "Full name of the Ecosystem Functional Group.",
   # realm_id = "IUCN GET Level 1 Realm code (T, TF, F, MT, MFT).",
@@ -205,7 +198,7 @@ descriptions <- c(
 
 finfo <- input_files_info |> slice(match("efg_lookup_file", shortname))
 
-rs[[1]] <- list(
+rs[[2]] <- list(
   name = "Pixel Lookup table",
   path = finfo$file_name,
   profile = "tabular-data-resource",
@@ -226,7 +219,7 @@ rs[[1]] <- list(
 
 finfo <- input_files_info |> slice(match("xref_tiff_file", shortname))
 
-rs[[2]] <- list(
+rs[[3]] <- list(
   name = "Best candidate EFG raster",
   path = finfo$file_name,
   format = "GeoTIFF",
@@ -241,7 +234,7 @@ rs[[2]] <- list(
 
 finfo <- input_files_info |> slice(match("xref_aux_file", shortname))
 
-rs[[3]] <- list(
+rs[[4]] <- list(
   name = "Best candidate EFG sidecar file",
   path = finfo$file_name,
   format = "XML",
@@ -255,7 +248,7 @@ rs[[3]] <- list(
 
 finfo <- input_files_info |> slice(match("xref_vat_file", shortname))
 
-rs[[4]] <- list(
+rs[[5]] <- list(
   name = "Best candidate EFG sidecar file",
   path = finfo$file_name,
   format = "dbf",
@@ -270,7 +263,7 @@ rs[[4]] <- list(
 
 finfo <- input_files_info |> slice(match("xref_clr_file", shortname))
 
-rs[[5]] <- list(
+rs[[6]] <- list(
   name = "Best candidate EFG colour file",
   path = finfo$file_name,
   format = "CLR",
@@ -285,7 +278,7 @@ rs[[5]] <- list(
 
 finfo <- input_files_info |> slice(match("xref_qml_file", shortname))
 
-rs[[6]] <- list(
+rs[[7]] <- list(
   name = "Best candidate EFG style file",
   path = finfo$file_name,
   format = "QML",
@@ -299,12 +292,12 @@ rs[[6]] <- list(
 
 ### ----- Best candidate -----
 
-metadata$title <- datapkg$title <- "Extant distribution of Ecosystem Funcional Groups of the IUCN Global Ecosystem Typology in New South Wales: 90m Best-Candidate Spatial Dataset"
+metadata$title <- datapkg$title <- "Australian Terrestrial Ecosystem Map: distribution of Ecosystem Funcional Groups of the IUCN Global Ecosystem Typology (90m Best-Candidate Spatial Dataset)"
 
 datapkg$name <- "nsw--extant-EFG-iucn-get-90m-best-candidate"
 
 datapkg$description <- cli::pluralize(
-  "Spatial dataset (90 m GeoTIFF rasters) of the extant distribution of Level 3 Ecosystem Functional Groups (EFGs) of the <strong>IUCN Global Ecosystem Typology (IUCN GET)</strong> in NSW based on a combination of two products: a) a synthesis of cross-referencing the Plant Community Types (<strong>PCT</strong>) of the NSW State Vegetation Type Map (SVTM Pre-clearing C3.0) and b) a cross-reference of Land Use Map classes."
+  "Spatial dataset (90 m GeoTIFF rasters) of the distribution of Level 3 Ecosystem Functional Groups (EFGs) of the <strong>IUCN Global Ecosystem Typology (IUCN GET)</strong> in Australia based on a combination of state level products from New South Wales, Australian Capital Territory, Queensland, Northern Territory, South Australia, Victoria, Western Australia and Tasmania."
 )
 datapkg$contributors <- metadata$creators
 datapkg$created <- metadata$publication_date <- format(
@@ -313,13 +306,10 @@ datapkg$created <- metadata$publication_date <- format(
 )
 
 metadata$description <- glue::glue(
-  "<p>This dataset provides a 90 m spatial dataset of the extant distribution of Level 3 Ecosystem Functional Groups (EFGs) of the <strong>IUCN Global Ecosystem Typology (IUCN GET)</strong> in NSW based on a combination of two products: a) a synthesis of cross-referencing the Plant Community Types (<strong>PCT</strong>) of the NSW State Vegetation Type Map (SVTM Pre-clearing C3.0) and b) a cross-reference of Land Use Map classes.</p>
+  "<p>This dataset provides a 90 m spatial dataset of the distribution of Level 3 Ecosystem Functional Groups (EFGs) of the <strong>IUCN Global Ecosystem Typology (IUCN GET)</strong> in Australia based on a combination of state level products from New South Wales, Australian Capital Territory, Queensland, Northern Territory, South Australia, Victoria, Western Australia and Tasmania. </p>
 
-<p>Anthropogenic EFGs derived from land use data are overlaid on top of natural EFGs representing pre-clearing vegetation.</p>
 
-<p>The EFG <strong>T5.6 Semi-arid woodlands</strong> is used by the interpreters but is not in the IUCN GET Level 3 list; it is mapped with pixel value 35.</p>
-
-<p><strong>Attribution requirement:</strong> Spatial layers are derived from the NSW State Vegetation Type Map (SVTM) Pre-clearing PCT, release C3.0, &copy; State Government of NSW and NSW Department of Climate Change, Energy, the Environment and Water 2020, available via the <a href=\"https://datasets.seed.nsw.gov.au/dataset/nsw-state-vegetation-type-map\">SEED portal</a> and Land use of Australia 2020–21 layer, version 7.1, &copy; Australian Bureau of Agricultural and Resource Economics and Sciences, Canberra, available through DOI:<a href=\"https://doi.org/10.25814/n0z4-5y98\">10.25814/n0z4-5y98</a>.</p>"
+<p>The EFG <strong>T5.6 Semi-arid woodlands</strong> is used by the interpreters but is not in the IUCN GET Level 3 list; it is mapped with pixel value 35.</p>"
 )
 
 metadata$related_identifiers <- c(
@@ -332,19 +322,31 @@ metadata$related_identifiers <- c(
       scheme = "url"
     ),
     list(
-      identifier = "https://datasets.seed.nsw.gov.au/dataset/nsw-state-vegetation-type-map",
+      identifier = "10.5281/zenodo.24207312",
       relation = "isDerivedFrom",
       resource_type = "dataset",
-      scheme = "url"
+      scheme = "doi"
     ),
     list(
-      identifier = "https://www.environment.nsw.gov.au/publications/bionet-plant-community-type-data",
+      identifier = "10.5281/zenodo.24398850",
       relation = "isDerivedFrom",
       resource_type = "dataset",
-      scheme = "url"
+      scheme = "doi"
     ),
     list(
-      identifier = "10.5281/zenodo.24464308",
+      identifier = "10.5281/zenodo.24034201",
+      relation = "isDerivedFrom",
+      resource_type = "dataset",
+      scheme = "doi"
+    ),
+    list(
+      identifier = "10.5281/zenodo.24462545",
+      relation = "isDerivedFrom",
+      resource_type = "dataset",
+      scheme = "doi"
+    ),
+    list(
+      identifier = "10.5281/zenodo.24522285",
       relation = "isDerivedFrom",
       resource_type = "dataset",
       scheme = "doi"
@@ -352,29 +354,29 @@ metadata$related_identifiers <- c(
   )
 )
 
-source_note <- glue::glue(
-  "NSW State Vegetation Type Map (SVTM) Pre-clearing, release C3.0, NSW Department of Climate Change, Energy, the Environment and Water, ",
-  "\u00A9; State Government of NSW and NSW Department of Climate Change, Energy, the Environment and Water 2020, via the SEED portal; ",
-  "Plant Community Types from BioNet, NSW Department of Climate Change, Energy, the Environment and Water."
-)
+# source_note <- glue::glue(
+#   "NSW State Vegetation Type Map (SVTM) Pre-clearing, release C3.0, NSW Department of Climate Change, Energy, the Environment and Water, ",
+#   "\u00A9; State Government of NSW and NSW Department of Climate Change, Energy, the Environment and Water 2020, via the SEED portal; ",
+#   "Plant Community Types from BioNet, NSW Department of Climate Change, Energy, the Environment and Water."
+# )
 # metadata$notes <- sprintf(metadata$notes, source_note)
 metadata$version <- datapkg$version <- version
 datapkg$homepage <- codeRepository
-datapkg$licenses <- c(
-  datapkg$licenses,
-  list(
-    list(
-      name = "source attribution",
-      title = "Source SVTM data &copy; State Government of NSW and NSW Department of Climate Change, Energy, the Environment and Water 2020 (Creative Commons Attribution 4.0)",
-      path = "https://datasets.seed.nsw.gov.au/dataset/nsw-state-vegetation-type-map"
-    ),
-    list(
-      name = "source attribution",
-      title = "Land use of Australia 2010–11 to 2020–21 (version 7.1, 2026). &copy; Australian Bureau of Agricultural and Resource Economics and Sciences, Canberra (Creative Commons Attribution 4.0)",
-      path = "https://doi.org/10.25814/n0z4-5y98"
-    )
-  )
-)
+# datapkg$licenses <- c(
+#   datapkg$licenses,
+#   list(
+#     list(
+#       name = "source attribution",
+#       title = "Source SVTM data &copy; State Government of NSW and NSW Department of Climate Change, Energy, the Environment and Water 2020 (Creative Commons Attribution 4.0)",
+#       path = "https://datasets.seed.nsw.gov.au/dataset/nsw-state-vegetation-type-map"
+#     ),
+#     list(
+#       name = "source attribution",
+#       title = "Land use of Australia 2010–11 to 2020–21 (version 7.1, 2026). &copy; Australian Bureau of Agricultural and Resource Economics and Sciences, Canberra (Creative Commons Attribution 4.0)",
+#       path = "https://doi.org/10.25814/n0z4-5y98"
+#     )
+#   )
+# )
 
 # metadata$keywords <- c(unlist(metadata$keywords), "New South Wales")
 

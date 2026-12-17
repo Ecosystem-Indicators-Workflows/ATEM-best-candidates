@@ -1,0 +1,172 @@
+---
+author: JR Ferrer-Paris
+title: Summary of Best candidate Ecosystem Functional Groups across all Australian Terrestrial Vegetation Maps
+format: html
+---
+
+```{r}
+#| label: setup
+library(terra)
+library(here)
+library(geco)
+library(dplyr)
+library(readr)
+library(tidyr)
+library(fasterRaster)
+library(foreign)
+library(units)
+
+grassDir <- "/Applications/GRASS-8.5.app/Contents/Resources" # Mac OS
+faster(grassDir = grassDir)
+opts. <- faster()
+faster(memory = 1024 * 8, cores = 8)
+
+source(here::here("scripts", "functions.R"))
+
+gisdata_dir <- here::here("data/source-data")
+
+out_dir1 <- here::here("results/output1-mosaic-best-candidates")
+out_dir2 <- here::here("results/output2-ATEM-extant")
+
+output_files <- c(
+    atem_preclear_file = file.path(out_dir1, "ATEM-best-candidates.tiff"),
+    atem_preclear_vat = file.path(out_dir1, "ATEM-best-candidates.tiff.vat.dbf"),
+    atem_extant_file = file.path(out_dir2, "ATEM-extant-EFG-target.tiff"),
+    atem_extant_vat = file.path(out_dir2, "ATEM-extant-EFG-target.tiff.vat.dbf")
+)
+
+## fast from fasterRaster
+atem_pre <- fast(output_files["atem_preclear_file"], rastOrVect = "rast") |>
+    as.int()
+atem_extant <- fast(output_files["atem_extant_file"], rastOrVect = "rast")
+
+atem_pre_f <- freq(atem_pre)
+atem_extant_f <- freq(atem_extant)
+
+atem_extant_t <- read.dbf(output_files["atem_extant_vat"])
+
+# these are the same
+# atem_extant_t |>
+#   full_join(atem_extant_f, by=c("Value"="value")) |>
+#   transmute(count==Count)
+
+
+rez <- prod(res(atem_extant)) |> set_units("m2")
+
+full_join(atem_extant_t, atem_pre_f, by = c("Value" = "value")) |>
+    transmute(
+        Value,
+        EFG = Class,
+        `Count pre-clearing` = count,
+        `Area pre-clearing` = set_units(count * rez, "km2"),
+        `Count extant` = Count,
+        `Area extant` = set_units(Count * rez, "km2"),
+        `Percent extant` = Count * 100 / count
+    ) |>
+    write_csv(file = "atem-stats.csv")
+
+input_files <- list.files(gisdata_dir, recursive = TRUE, full.names = TRUE)
+
+best_tbls <- grep("best-candidate.csv", input_files, value = TRUE)
+```
+
+
+
+```{r}
+best_tbls |>
+    filter(eligible) |>
+    summarise(
+        total_source = n_distinct(source_id),
+        total_target = n_distinct(target_id),
+        nr_interpreters = max(total_interp, na.rm = TRUE),
+        .by = c(state, source_class)
+    )
+```
+
+```{r}
+best_AUS |>
+    filter(eligible) |>
+    summarise(
+        total = n_distinct(source_id),
+        .by = c(state, target_id, target_desc)
+    ) |>
+    arrange(target_id) |>
+    pivot_wider(names_from = state, values_from = total) |>
+    print(n = 100)
+```
+
+
+```{r}
+best_AUS |>
+    filter(eligible) |>
+    mutate(
+        prop_support = supporting / total_interp,
+        support = case_when(
+            prop_support == 1 & supporting > 1 ~ "All interpreters supporting",
+            prop_support == 1 ~ "Single interpreter",
+            prop_support > .5 ~ "Majority of interpreters supporting",
+            TRUE ~ "Minority of interpreters supporting"
+        )
+    ) |>
+    summarise(
+        total = n_distinct(source_id),
+        .by = c(support)
+    ) |>
+    arrange(support)
+```
+
+
+## T5.6: Semi-arid woodlands
+
+```{r}
+TF1.6 <- target_raster %in% 75
+plot(TF1.6)
+
+best_AUS |>
+    filter(eligible, target_id %in% c("TF1.6")) |>
+    select(state, source_desc) |>
+    print(n = 100)
+```
+
+### Red List of Ecosystem assessments
+
+- Alpine bogs in Australian Alps (NSW, ACT, VIC) @Rowland_2026
+- Alpine bogs in Tasmania @Rowland_2026
+- Newnes Plateau Shrub Swamp (NSW) @Keith2023
+- Coastal sandstone upland swamps (NSW) @Keith2013
+
+
+### Green Status of Ecosystem assessments
+
+- Swamps of the Fleurieu Peninsula (Work in progress)
+- Alpine bogs in Australian Alps (NSW, ACT, VIC) (Work in progress)
+- Alpine bogs in Tasmania (Work in progress)
+
+### Reproducible workflows
+
+- https://github.com/Ecosystem-Indicators-Workflows/tasmanian-bogs-water-balance
+
+## T5.6: Semi-arid woodlands
+
+```{r}
+T5.6 <- target_raster %in% 35
+plot(T5.6)
+
+best_AUS |>
+    filter(eligible, target_id %in% c("T5.6")) |>
+    select(state, source_desc) |>
+    slice_sample(n = 30)
+```
+
+### Red List of Ecosystem assessments
+
+Georgina gidgee woodlands (SA, WA, NT, NSW, QLD) @Wardle_2015
+
+### Green Status of Ecosystem assessments
+
+Brigalow In preparation
+
+### Reproducible workflows
+
+- @GURU2016221
+- @raj_singh2026
