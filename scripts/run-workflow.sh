@@ -124,7 +124,7 @@ if source_data_complete; then
   printf 'Using existing source data in data/source-data.\n'
 else
   printf 'Required source data are missing; downloading source data.\n'
-  Rscript scripts/source-01-state-and-territories.R
+  Rscript scripts/source-00-state-and-territories.R
   if ! source_data_complete; then
     printf 'Source-data download finished, but required workflow inputs are still missing.\n' >&2
     exit 1

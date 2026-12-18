@@ -4,15 +4,9 @@ The shell scripts resolve repository inputs and outputs relative to their own lo
 
 ## Main best-candidate workflow
 
-The shell mosaicking workflow requires the newer GDAL command-line interface and its Python bindings. Create and activate its isolated Conda environment once:
+The shell mosaicking workflow requires the newer GDAL command-line interface and its Python bindings. Depending on local settings, you might want to activate a custom python environment using python, conda or another tool of your choice. See instructions at the end of this file. For later runs, just activate the environment again.
 
-```sh
-conda create --name atem-gdal --channel conda-forge gdal
-conda activate atem-gdal
-gdal --version
-```
-
-For later runs, just activate the environment again. To run the complete best-candidate workflow, including checksums, metadata, and rendering the output README, launch the executable runner from any directory:
+ To run the complete best-candidate workflow, including checksums, metadata, and rendering the output README, launch the executable runner from any directory:
 
 ```sh
 ./scripts/run-workflow.sh
@@ -77,3 +71,21 @@ quarto render results/output2-ATEM-extant/README.qmd
 The repository-root `.Renviron` is ignored by Git. Create a `ZENODO_TOKEN` line in the file with your token and do not commit the file. `.Renviron` is an R configuration file; the shell workflow does not read it, so define `ALUM_XREF_TIFF` in the shell as shown above.
 
 The shell workflows require GDAL tools on `PATH`. The checksum script uses `md5sum` where available or macOS `md5` otherwise, and rewrites `data/metadata/data-checksums.txt` with hashes for files under `data/source-data` and the immediate output subdirectories under `results`. Run it after producing outputs and before the matching metadata script.
+
+
+## Python environments
+
+### Using Conda
+
+Create and activate its isolated Conda environment once:
+
+```sh
+conda create --name atem-gdal --channel conda-forge gdal
+conda activate atem-gdal
+gdal --version
+```
+
+### Using Python env
+
+
+
