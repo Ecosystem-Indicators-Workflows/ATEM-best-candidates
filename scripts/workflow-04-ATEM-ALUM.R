@@ -231,9 +231,10 @@ gea_membership_table <-
     values_from = val,
     values_fill = 0
   ) |>
-  mutate(
-    `T5.1` = ifelse(`T5.6` == 1, yes = 0.5, no = `T5.1`),
-    `T5.3` = ifelse(`T5.6` == 1, yes = 0.5, no = `T5.3`)
+      mutate(
+    `T5.1` = ifelse(`T5.6` == 1, yes = 0.51, no = `T5.1`),
+    `T5.3` = ifelse(`T5.6` == 1, yes = 0.49, no = `T5.3`),
+    `T5.6` = ifelse(`T5.6` == 1, yes = 0, no = `T5.6`)
   )
 
 

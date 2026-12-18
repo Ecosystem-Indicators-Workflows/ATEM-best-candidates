@@ -22,7 +22,7 @@ params:
 
 # Cross-referencing `r params$ecosystem_survey_name` to the IUCN Global Ecosystem Typology: 90m Best-Candidate Spatial Synthesis
 
-**Version:** 0.1.2 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24671588.svg)](https://doi.org/10.5281/zenodo.24671588)<br/>
+**Version:** 0.1.3 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24671588.svg)](https://doi.org/10.5281/zenodo.24671588)<br/>
 **Release Date:** `r format(Sys.Date(), "%Y-%m-%d")`<br/>
 **Dataset License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (with source spatial data attribution to (`r params$ecosystem_survey_name`) under `r params$ecosystem_survey_data_license`)<br/>
 **Code License:** MIT<br/>
