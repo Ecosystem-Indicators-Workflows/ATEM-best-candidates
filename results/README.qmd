@@ -1,0 +1,169 @@
+---
+format:
+  gfm:
+    output-file: README.md
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+# README - `./results/`
+
+Each key output and associated files are written to their own subfolder within `./results/` and subsequently uploaded to a data repository.
+
+<!-- This README.md is generated from README.qmd by inspecting the `codemeta.json` file. Please edit those files -->
+
+
+```{r}
+#| eval: true
+#| label: read codemeta file
+library(jsonlite)
+library(here)
+library(glue)
+library(zen4R)
+library(stringr)
+clean_id <- function(x) {
+    y <- str_extract(trimws(x), "[0-9]+")
+    return(y)
+}
+clean_doi <- function(x) {
+    y <- sub("^(https?://(dx\\.)?doi\\.org/|doi:\\s*)", "", trimws(x), ignore.case = TRUE)
+    return(y)
+}
+check_dataset <- function(x) {
+    if (x[["@type"]] == "Dataset") {
+        if ("@id" %in% names(x)) {
+            glue('**{x[["name"]]}**: {x[["description"]]} <{x[["license"]]}><br>
+        [![DOI](https://zenodo.org/badge/DOI/{clean_doi(x[["@id"]])}.svg)]({x[["@id"]]})<br><br>')
+        } else {
+            glue('**{x[["name"]]}**: {x[["description"]]} <{x[["license"]]}><br>
+        DRAFT in preparation<br><br>')
+        }
+    }
+}
+meta <-
+    fromJSON(here::here("codemeta.json"), simplifyVector = FALSE)
+```
+
+This repository has `r length(meta$hasPart)` associated datasets.
+
+- `./results/output1-mosaic-best-candidates` Output 1 uploaded as *`r meta$hasPart[[1]][["name"]]`*
+
+- `./results/output2-ATEM-extant` Output 2 uploaded as *`r meta$hasPart[[2]][["name"]]`*
+
+Note that all outputs are ignored by git, excluding the LICENSE and README.qmd files that are output to each subdirectory. Check the zenodo outputs to access the full datapackages.
+
+## Zenodo depositions
+
+We query the Zenodo API to get information about the uploaded (published or draft) datasets. We use a Zenodo API token to access unpublished information. Please inspect these outputs to verify that the outputs have been complete uploaded, descriptions are accurate and to verify status and stats of each upload.
+
+```{r}
+#| eval: true
+#| label: zenodo conection
+
+token_var <- "ZENODO_TOKEN"
+
+local_env_file <- here::here(".Renviron.local")
+if (file.exists(local_env_file)) {
+    readRenviron(local_env_file)
+} else {
+    stop(sprintf("File %s not found", local_env_file),
+        call. = FALSE
+    )
+}
+
+token <- Sys.getenv(token_var)
+if (!nzchar(token)) {
+    stop(
+        sprintf(
+            "Missing API token: environment variable `%1$s` is not set.\nAdd `%1$s=\"...\"` to ~/.Renviron and restart R.",
+            token_var
+        ),
+        call. = FALSE
+    )
+}
+
+
+# Connect using your Personal Access Token
+zenodo <- ZenodoManager$new(
+    token = token,
+    logger = "INFO"
+)
+```
+
+### `r meta$hasPart[[1]][["name"]]`
+
+```{r}
+#| results: asis
+#| label: dataset info 1
+cat(check_dataset(meta$hasPart[[1]]))
+```
+
+```{r}
+#| label: request zenodo information
+
+id <- clean_id(meta$hasPart[[1]][["url"]])
+
+rec <- zenodo$getDepositionById(id)
+
+if (inherits(rec, "ZenodoException") && rec$status == 404) {
+    rec <- zenodo$getDepositionByConceptId(id)
+}
+
+if (is.null(rec) || inherits(rec, "ZenodoException")) {
+    if (inherits(rec, "ZenodoException")) {
+        warning(
+            sprintf(
+                "Could not fetch record %s (HTTP %s): %s",
+                id,
+                rec$status,
+                rec$message
+            ),
+            call. = FALSE
+        )
+    }
+
+    warning("Could not fetch record: ", id)
+} else {
+    rec
+}
+```
+
+
+### `r meta$hasPart[[2]][["name"]]`
+
+```{r}
+#| results: asis
+#| label: dataset info 2
+cat(check_dataset(meta$hasPart[[2]]))
+```
+
+```{r}
+#| label: zenodo info 2
+
+id <- clean_id(meta$hasPart[[2]][["url"]])
+
+rec <- zenodo$getDepositionById(id)
+
+if (inherits(rec, "ZenodoException") && rec$status == 404) {
+    rec <- zenodo$getDepositionByConceptId(id)
+}
+
+if (is.null(rec) || inherits(rec, "ZenodoException")) {
+    if (inherits(rec, "ZenodoException")) {
+        warning(
+            sprintf(
+                "Could not fetch record %s (HTTP %s): %s",
+                id,
+                rec$status,
+                rec$message
+            ),
+            call. = FALSE
+        )
+    }
+
+    warning("Could not fetch record: ", id)
+} else {
+    rec
+}
+```

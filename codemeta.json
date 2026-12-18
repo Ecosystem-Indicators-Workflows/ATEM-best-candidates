@@ -29,18 +29,18 @@
     "hasPart": [
         {
             "@type": "Dataset",
-            "@id": "https://doi.org/10.5281/zenodo.24671587",
-            "name": "Extant distribution of Ecosystem Functional Groups of the IUCN Global Ecosystem Typology in Australia: 90m Best-Candidate Spatial Dataset",
-            "description": "Synthesis of cross-referencing products representing the extant distribution of best-candidates Ecosystem Functional Groups of the IUCN Global Ecosystem Typology in Australia.",
-            "license": "https://spdx.org/licenses/CC-BY-4.0.html",
-            "url": "https://zenodo.org/records/25195050"
-        },
-        {
-            "@type": "Dataset",
             "name": "Australian Terrestrial Ecosystem Map: distribution of Ecosystem Funcional Groups of the IUCN Global Ecosystem Typology (90m Best-Candidate Spatial Dataset)",
             "description": "Synthesis of cross-referencing products representing the pre-clearing distribution of best-candidates Ecosystem Functional Groups of the IUCN Global Ecosystem Typology in Australia.",
             "license": "https://spdx.org/licenses/CC-BY-4.0.html",
             "url": "https://zenodo.org/uploads/24560204"
+        },
+        {
+            "@type": "Dataset",
+            "@id": "https://doi.org/10.5281/zenodo.24671587",
+            "name": "Extant distribution of Ecosystem Functional Groups of the IUCN Global Ecosystem Typology in Australia: 90m Best-Candidate Spatial Dataset",
+            "description": "Synthesis of cross-referencing products representing the extant distribution of best-candidates Ecosystem Functional Groups of the IUCN Global Ecosystem Typology in Australia.",
+            "license": "https://spdx.org/licenses/CC-BY-4.0.html",
+            "url": "https://zenodo.org/records/24671587"
         }
     ],
     "keywords": [
