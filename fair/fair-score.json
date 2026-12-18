@@ -1,28 +1,28 @@
 {
   "repository": "Ecosystem-Indicators-Workflows/ATEM-best-candidates",
-  "commit": "2dfdd55",
-  "date": "2026-12-10",
+  "commit": "2f80d12",
+  "date": "2026-12-18",
   "checklist": "ARDC FAIR Software Checklist v0.2",
-  "ardc_url": "https://fairsoftwarechecklist.net/v0.2?f=11&a=00112&i=21201&r=023",
-  "total": 17,
+  "ardc_url": "https://fairsoftwarechecklist.net/v0.2?f=21&a=30112&i=21201&r=023",
+  "total": 21,
   "total_max": 33,
-  "questions_met": 5,
+  "questions_met": 6,
   "all_met": false,
   "principles": [
     {
       "principle": "Findable",
-      "current": 2,
+      "current": 3,
       "target": 4,
       "max": 4,
-      "pct": 50,
+      "pct": 75,
       "_row": "Findable"
     },
     {
       "principle": "Accessible",
-      "current": 4,
+      "current": 7,
       "target": 10,
       "max": 10,
-      "pct": 40,
+      "pct": 70,
       "_row": "Accessible"
     },
     {
@@ -46,12 +46,12 @@
     {
       "id": "f:q0",
       "label": "Indexed by search engines",
-      "current": 1,
+      "current": 2,
       "target": 3,
       "max": 3,
       "met": false,
-      "has": "Machine-readable metadata file",
-      "needs": "Not public, so not indexed"
+      "has": "Hosted on GitHub (basic search indexing)",
+      "needs": "No web page with SEO (Quarto site / WorkflowHub)"
     },
     {
       "id": "f:q1",
@@ -66,12 +66,12 @@
     {
       "id": "a:q0",
       "label": "Identifier gives a copy",
-      "current": 0,
+      "current": 3,
       "target": 3,
       "max": 3,
-      "met": false,
-      "has": "",
-      "needs": "Repo is private: others cannot download it"
+      "met": true,
+      "has": "Public repo: anyone can clone it",
+      "needs": ""
     },
     {
       "id": "a:q1",
@@ -100,7 +100,7 @@
       "target": 1,
       "max": 1,
       "met": true,
-      "has": "GitHub supports authentication",
+      "has": "Openly available",
       "needs": ""
     },
     {
@@ -120,7 +120,7 @@
       "target": 3,
       "max": 3,
       "met": false,
-      "has": "Open formats: json",
+      "has": "Open formats: csv, json, txt",
       "needs": "No open geospatial formats (GeoTIFF/COG, GeoPackage)"
     },
     {

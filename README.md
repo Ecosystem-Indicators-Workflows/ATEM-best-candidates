@@ -60,3 +60,36 @@ including commented sections for main references and for software
 references. Case-study specifc references are to be recorded in
 `references/additional.bib`, including sections for data sources and
 other case-study specific references.
+
+<!-- FAIR:START -->
+## FAIR assessment
+
+[![FAIR checklist badge](https://fairsoftwarechecklist.net/badge.svg)](https://fairsoftwarechecklist.net/v0.2?f=21&a=30112&i=21201&r=023) ![EIW FAIR score](https://img.shields.io/badge/EIW%20FAIR-21%2F33-orange)
+
+**21 / 33 points · 6 / 15 questions at EIW target** · not yet at EIW minimum
+
+| Principle | Score | EIW target |
+|---|---|---|
+| Findable | 3 / 4 (75%) | 4 / 4 |
+| Accessible | 7 / 10 (70%) | 10 / 10 |
+| Interoperable | 6 / 12 (50%) | 12 / 12 |
+| Reusable | 5 / 7 (71%) | 6 / 7 |
+
+<details><summary>Gaps to close (9)</summary>
+
+- **f:q0 Indexed by search engines** (2 / 3): No web page with SEO (Quarto site / WorkflowHub)
+- **a:q1 Persistent identifier (DOI)** (0 / 2): No DOI: a GitHub URL can move or vanish
+- **a:q4 Identifier in metadata** (2 / 3): No DOI in CITATION.cff
+- **i:q0 Open, domain-common formats** (2 / 3): No open geospatial formats (GeoTIFF/COG, GeoPackage)
+- **i:q1 Versioning scheme** (1 / 2): Versions do not follow vX.Y.Z
+- **i:q2 Dependencies specified** (2 / 3): Versions not pinned (add renv.lock)
+- **i:q3 Links to related software** (0 / 2): No links to related software (CITATION.cff references)
+- **i:q4 Links to related data** (1 / 2): No data references in CITATION.cff (add input DOIs)
+- **r:q0 Executable** (0 / 1): Missing: pinned dependencies
+
+</details>
+
+![FAIR scores per question](fair/fair-scores.png)
+
+<sub>Updated 2026-12-18 from commit `2f80d12` by `.fair/fair_check.R`. Edit `.fair/fair-checklist.yml`, not this block.</sub>
+<!-- FAIR:END -->
