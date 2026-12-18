@@ -72,3 +72,4 @@ air.toml
 # Secrets: Zenodo tokens and other keys
 .Renviron
 .env
+*.local
