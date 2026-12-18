@@ -27,7 +27,7 @@ library(dplyr)
 library(readr)
 
 # load local functions
-source(here::here("scripts","functions.R"))
+source(here::here("scripts", "functions.R"))
 
 # env variables
 token_var <- "ZENODO_TOKEN"
@@ -36,8 +36,7 @@ local_env_file <- here::here(".Renviron.local")
 if (file.exists(local_env_file)) {
   readRenviron(local_env_file)
 } else {
-  stop(sprintf("File %s not found", local_env_file),
-    call. = FALSE)
+  stop(sprintf("File %s not found", local_env_file), call. = FALSE)
 }
 
 # Paths and config
@@ -59,17 +58,6 @@ if (!nzchar(token)) {
   )
 }
 
-token_var <- "ZENODO_TOKEN"
-token <- Sys.getenv(token_var)
-if (!nzchar(token)) {
-  stop(
-    sprintf(
-      "Missing API token: environment variable `%1$s` is not set.\nSet it in the repository's .Renviron or in the process environment before running this script from the repository root.",
-      token_var
-    ),
-    call. = FALSE
-  )
-}
 
 # 1. Connect using your Personal Access Token
 zenodo <- ZenodoManager$new(
@@ -95,7 +83,11 @@ ids <- c(
 # While checking the list of ids, let's create tables with record and links information
 
 linkinfo <- recinfo <- tibble()
-record_info_path <- here::here("data", "metadata", "zenodo-record-information.csv")
+record_info_path <- here::here(
+  "data",
+  "metadata",
+  "zenodo-record-information.csv"
+)
 previous_recinfo <- if (file.exists(record_info_path)) {
   read_csv(record_info_path, show_col_types = FALSE)
 } else {
@@ -185,17 +177,25 @@ for (id in ids) {
       expected_size <- NA_real_
     }
     expected_checksum <- f$checksum
-    if (is.null(expected_checksum) || is.na(expected_checksum) ||
-        !nzchar(expected_checksum)) {
+    if (
+      is.null(expected_checksum) ||
+        is.na(expected_checksum) ||
+        !nzchar(expected_checksum)
+    ) {
       expected_checksum <- NULL
     }
 
-    if (!version_mismatch &&
-        file_matches_metadata(dest, expected_size, expected_checksum)) {
+    if (
+      !version_mismatch &&
+        file_matches_metadata(dest, expected_size, expected_checksum)
+    ) {
       message("File found and validated: ", dest)
     } else {
       if (file.exists(dest)) {
-        message("Existing file is stale, incomplete, or invalid; downloading again: ", dest)
+        message(
+          "Existing file is stale, incomplete, or invalid; downloading again: ",
+          dest
+        )
       }
       download_zenodo_file(dl_url, dest, expected_size, expected_checksum)
       message("Downloaded: ", dest)
@@ -210,4 +210,3 @@ write_csv(
   linkinfo,
   here::here("data", "metadata", "zenodo-links-information.csv")
 )
-
