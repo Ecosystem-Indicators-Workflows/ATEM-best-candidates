@@ -22,11 +22,11 @@ params:
 
 # Cross-referencing `r params$ecosystem_survey_name` to the IUCN Global Ecosystem Typology: 90m Best-Candidate Spatial Synthesis
 
-**Version:** #TODO add Zenodo DOI and version number as badge.
-**Release Date:** `r format(Sys.Date(), "%Y-%m-%d")`  
-**Dataset License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (with source spatial data attribution to (`r params$ecosystem_survey_name`) under `r params$ecosystem_survey_data_license`)
-**Code License:** MIT  
-**Workflow Repository:** <https://github.com/Ecosystem-Indicators-Workflows/TEMPLATE-XREF>
+**Version:** 0.1.3 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24671588.svg)](https://doi.org/10.5281/zenodo.24671588)<br/>
+**Release Date:** `r format(Sys.Date(), "%Y-%m-%d")`<br/>
+**Dataset License:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (with source spatial data attribution to (`r params$ecosystem_survey_name`) under `r params$ecosystem_survey_data_license`)<br/>
+**Code License:** MIT<br/>
+**Workflow Repository:** <https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates><br/>
 
 > *Note: This `README.md` is dynamically generated from [`README.qmd`](README.qmd) by inspecting the output GeoTIFFs and CSV tables. To update all statistics after regenerating the data, run `quarto render output-best-candidate/README.qmd`.*
 
@@ -55,32 +55,3 @@ All workflow outputs are written to the `./results/` directory, with each key ou
 
 Core bibliographic references are recorded in `references/main.bib`, including commented sections for main references and for software references.
 Case-study specifc references are to be recorded in `references/additional.bib`, including sections for data sources and other case-study specific references.
-
-# Repository Checklist
-
-<!-- Delete this section once you have completed the checklist.  -->
-
-- [ ] Update `CITATION.cff` with the correct title and authorship information.
-- [ ] Update `README.qmd` with the correct title and authorship information in the YAML header and the `params$variable` variables.
-- [ ] Update `additional.bib` with all case-study specific dataset or other references (including input and output datasets), for example:
-
-```
-@dataset{OUTPUT1_best_candidate,
-  author       = {Ferrer-Paris, J. R. and
-                  Tozer, Mark G. and
-                  Gould, Elliot and
-                  Singh, Abhimanyu Raj and
-                  Balmer, Jayne and
-                  Kitchener, Anne and
-                  Latinovic, Adelina and
-                  Keith, David A.},
-  title        = {Cross-referencing Tasmanian vegetation map (TASVEG
-                   5.0) to the IUCN Global Ecosystem Typology: 90m
-                   Best-Candidate Spatial Synthesis
-                  },
-  month        = nov,
-  year         = 2026,
-  publisher    = {Zenodo},
-  version      = {0.1.0},
-}
-```

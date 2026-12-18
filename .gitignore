@@ -1,10 +1,12 @@
 .Rproj.user
 .Rhistory
 .RData
+/.Renviron
 .httr-oauth
 .DS_Store
 /.quarto/
 **/*.quarto_ipynb
+scripts/README_files/
 results/*/*
 !results/*/README.qmd
 !results/*/LICENSE
@@ -70,3 +72,4 @@ air.toml
 # Secrets: Zenodo tokens and other keys
 .Renviron
 .env
+*.local

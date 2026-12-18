@@ -148,3 +148,65 @@ list_schema_fields_tbl <- function(tbl, descriptions) {
   }) |>
     unname()
 }
+
+## Functions for source data download
+
+#' Compare file with stored information
+file_matches_metadata <- function(path, expected_size, expected_checksum) {
+  if (!file.exists(path)) {
+    return(FALSE)
+  }
+
+  actual_size <- file.info(path)$size
+  if (!is.na(expected_size) && actual_size != expected_size) {
+    return(FALSE)
+  }
+
+  if (!is.null(expected_checksum) && nzchar(expected_checksum)) {
+    expected_checksum <- sub(
+      "^md5:",
+      "",
+      expected_checksum,
+      ignore.case = TRUE
+    )
+    actual_checksum <- unname(tools::md5sum(path))
+    if (!identical(tolower(actual_checksum), tolower(expected_checksum))) {
+      return(FALSE)
+    }
+  }
+
+  TRUE
+}
+
+#' Download files from zenodo repository
+download_zenodo_file <- function(url, dest, expected_size, expected_checksum) {
+  tmp <- tempfile(
+    pattern = paste0(".", basename(dest), "-"),
+    tmpdir = dirname(dest)
+  )
+  on.exit(unlink(tmp), add = TRUE)
+
+  resp <- GET(
+    url = URLencode(url),
+    add_headers(Authorization = paste("Bearer", token)),
+    write_disk(tmp, overwrite = TRUE)
+  )
+  stop_for_status(resp)
+
+  if (!file_matches_metadata(tmp, expected_size, expected_checksum)) {
+    stop(
+      "Downloaded file failed size or checksum validation: ",
+      dest,
+      call. = FALSE
+    )
+  }
+
+  if (file.exists(dest) && !file.remove(dest)) {
+    stop("Could not replace the incomplete file: ", dest, call. = FALSE)
+  }
+  if (!file.rename(tmp, dest)) {
+    stop("Could not move the validated download into place: ", dest, call. = FALSE)
+  }
+
+  resp
+}
