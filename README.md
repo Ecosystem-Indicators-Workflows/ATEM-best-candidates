@@ -2,94 +2,74 @@
 
 <!-- README.md is generated from README.qmd. Please edit that file -->
 
-# Cross-referencing ecosystem survey name to the IUCN Global Ecosystem Typology: 90m Best-Candidate Spatial Synthesis
+# ATEM-best-candidates
 
-**Version:** 0.1.3
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24671588.svg)](https://doi.org/10.5281/zenodo.24671588)<br/>
-**Release Date:** 2026-12-17<br/> **Dataset License:** [CC BY
-4.0](https://creativecommons.org/licenses/by/4.0/) (with source spatial
-data attribution to (ecosystem survey name) under ecosystem survey data
-license)<br/> **Code License:** MIT<br/> **Workflow Repository:**
-<https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates><br/>
+The Australian Terrestrial Ecosystems Map represents the spatial
+distribution of ecosystem functional groups in Australia based on
+spatial and conceptual synthesis of state-level datasets
+cross-referenced to level 3 of the IUCN Global Ecosystem Typology.
 
-> *Note: This `README.md` is dynamically generated from
-> [`README.qmd`](README.qmd) by inspecting the output GeoTIFFs and CSV
-> tables. To update all statistics after regenerating the data, run
-> `quarto render output-best-candidate/README.qmd`.*
+> \*Note: This `README.md` is dynamically generated from
+> [`README.qmd`](README.qmd) by inspecting the `codemeta.json` file.
+
+## Code repository
+
+**Version:** 0.1.3<br> **Release Date:** 2026-12-17<br> **Code
+License:** <https://spdx.org/licenses/MIT.html><br> **Workflow
+Repository:**
+<https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates>
+
+Authors responsible for the code in this repository:
+
+- **José R. Ferrer-Paris** (ORCID: 0000-0002-9554-3395) Centre for
+  Ecosystem Science, UNSW Sydney; IUCN Commission on Ecosystem
+  Management
+- **Elliot Gould** (ORCID: 0000-0002-6585-538X) Centre for Ecosystem
+  Science, UNSW Sydney
+- **Abhimanyu Raj Singh** (ORCID: 0000-0002-2279-7060) Centre for
+  Ecosystem Science, UNSW Sydney; QCIF
+
+Contributors of input data and scientific oversight:
+
+- **Mark G. Tozer** (ORCID: 0000-0002-7373-0077) Centre for Ecosystem
+  Science, UNSW Sydney
+- **David A. Keith** (ORCID: 0000-0002-7627-4150) Centre for Ecosystem
+  Science, UNSW Sydney; IUCN Commission on Ecosystem Management
+
+## Related datasets
+
+The code in this repository produces the following data packages:
+
+**Extant distribution of Ecosystem Functional Groups of the IUCN Global
+Ecosystem Typology in Australia: 90m Best-Candidate Spatial Dataset**:
+Synthesis of cross-referencing products representing the extant
+distribution of best-candidates Ecosystem Functional Groups of the IUCN
+Global Ecosystem Typology in Australia.
+<https://spdx.org/licenses/CC-BY-4.0.html><br>
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24671587.svg)](https://doi.org/10.5281/zenodo.24671587)<br><br>
+**Australian Terrestrial Ecosystem Map: distribution of Ecosystem
+Funcional Groups of the IUCN Global Ecosystem Typology (90m
+Best-Candidate Spatial Dataset)**: Synthesis of cross-referencing
+products representing the pre-clearing distribution of best-candidates
+Ecosystem Functional Groups of the IUCN Global Ecosystem Typology in
+Australia. <https://spdx.org/licenses/CC-BY-4.0.html><br> DRAFT in
+preparation<br><br>
+
+Please see the corresponding data repositories for full metadata,
+including full list of authors and contributors for each data product.
 
 ------------------------------------------------------------------------
 
-## Authors & Contributors
-
-- **J. R. Ferrer-Paris** (Corresponding author: `j.ferrer@unsw.edu.au`,
-  ORCID: [0000-0002-9554-3395](https://orcid.org/0000-0002-9554-3395)) —
-  *Centre for Ecosystem Science, UNSW Sydney; IUCN Commission on
-  Ecosystem Management*
-- **David A. Keith** — *Centre for Ecosystem Science, UNSW Sydney; IUCN
-  Commission on Ecosystem Management*
-- **Mark G. Tozer** — *Centre for Ecosystem Science, UNSW Sydney*
-- **Elliot Gould** (ORCID:
-  [0000-0002-6585-538X](https://orcid.org/0000-0002-6585-538X)) —
-  *Centre for Ecosystem Science, UNSW Sydney*
-- **Abhimanyu Raj Singh** (ORCID:
-  [0000-0002-2279-7060](https://orcid.org/0000-0002-2279-7060)) — *QCIF;
-  Centre for Ecosystem Science, UNSW Sydney*
-- **placeholder** — \*placeholder
-
-**Author Contributions:** A1 led the expert elicitation process. A1, A2,
-A3, A4, and A5 contributed membership tables for cross-referencing. JRFP
-led the technical documentation and synthesis workflow. JRFP, EG, and
-ARS contributed scripts for data preparation, validation, analysis, and
-spatial output generation.
-
 # Repository File Structure
 
-All workflow outputs are written to the `./results/` directory, with
-each key output dataset in its own subdirectory. The `./results/`
-directory is ignored by Git, but each subdirectory contains a
-`README.qmd` file that is committed to the repository. The `README.qmd`
-files are dynamically generated from the output datasets and contain
-summary statistics, metadata, and references for each dataset.
-
-# Repository Structure
-
-## References
-
-Core bibliographic references are recorded in `references/main.bib`,
-including commented sections for main references and for software
-references. Case-study specifc references are to be recorded in
-`references/additional.bib`, including sections for data sources and
-other case-study specific references.
-
-<!-- FAIR:START -->
-## FAIR assessment
-
-[![FAIR checklist badge](https://fairsoftwarechecklist.net/badge.svg)](https://fairsoftwarechecklist.net/v0.2?f=21&a=30112&i=21201&r=023) ![EIW FAIR score](https://img.shields.io/badge/EIW%20FAIR-21%2F33-orange)
-
-**21 / 33 points · 6 / 15 questions at EIW target** · not yet at EIW minimum
-
-| Principle | Score | EIW target |
-|---|---|---|
-| Findable | 3 / 4 (75%) | 4 / 4 |
-| Accessible | 7 / 10 (70%) | 10 / 10 |
-| Interoperable | 6 / 12 (50%) | 12 / 12 |
-| Reusable | 5 / 7 (71%) | 6 / 7 |
-
-<details><summary>Gaps to close (9)</summary>
-
-- **f:q0 Indexed by search engines** (2 / 3): No web page with SEO (Quarto site / WorkflowHub)
-- **a:q1 Persistent identifier (DOI)** (0 / 2): No DOI: a GitHub URL can move or vanish
-- **a:q4 Identifier in metadata** (2 / 3): No DOI in CITATION.cff
-- **i:q0 Open, domain-common formats** (2 / 3): No open geospatial formats (GeoTIFF/COG, GeoPackage)
-- **i:q1 Versioning scheme** (1 / 2): Versions do not follow vX.Y.Z
-- **i:q2 Dependencies specified** (2 / 3): Versions not pinned (add renv.lock)
-- **i:q3 Links to related software** (0 / 2): No links to related software (CITATION.cff references)
-- **i:q4 Links to related data** (1 / 2): No data references in CITATION.cff (add input DOIs)
-- **r:q0 Executable** (0 / 1): Missing: pinned dependencies
-
-</details>
-
-![FAIR scores per question](fair/fair-scores.png)
-
-<sub>Updated 2026-12-18 from commit `2f80d12` by `.fair/fair_check.R`. Edit `.fair/fair-checklist.yml`, not this block.</sub>
-<!-- FAIR:END -->
+| Folder | Content | Notes |
+|----|----|----|
+| `.fair/`, `.github/`, `fair/` | FAIR assessment |  |
+| `assets/`, `docs/` | Documentation files |  |
+| `data/` | All input data for the repository belongs under `/data/`, which consists of several sub-directories | The `data/source-data` directory is reserved for third party and heavy datasets and is ignored by Git. See `/data/README.md` for details. |
+| `docs-src/` | Source of documentation files |  |
+| `references/` | Contains all references in `bibtex` format. | Core bibliographic references are recorded in `references/main.bib`, including commented sections for main references and for software references. Case-study specifc references are to be recorded in `references/additional.bib`, including sections for data sources and other case-study specific references. |
+| `results/` | All workflow outputs are written to the `./results/` directory, with each key output dataset in its own subdirectory. These outputs are uploaded to \<zenodo.org\> as separate data packages. | The `./results/` directory is ignored by Git, except for `README.qmd` and `LICENSE` files. |
+| `scripts/` |  |  |
+| `.gitignore`, `.Renviron.required` | runtime variables and other configuration files |  |
+| `CITATION.cff`, `codemeta.json`, `LICENSE`, `README.md`, `README.qmd` | Metadata and READMEs |  |

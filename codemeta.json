@@ -1,16 +1,18 @@
 {
-    "@context": "https://w3id.org/codemeta/3.0",
+    "@context": [
+        "https://w3id.org/codemeta/4.0",
+        "https://schema.org"
+    ],
     "@type": "SoftwareSourceCode",
     "name": "ATEM-best-candidates",
-    "description": "TODO: one or two sentences on what the crosswalk/workflow does",
+    "description": "The Australian Terrestrial Ecosystems Map represents the spatial distribution of ecosystem functional groups in Australia based on spatial and conceptual synthesis of state-level datasets cross-referenced to level 3 of the IUCN Global Ecosystem Typology.",
     "codeRepository": "https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates",
     "issueTracker": "https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates/issues",
     "readme": "https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates/blob/main/README.md",
-    "identifier": "https://doi.org/10.5281/zenodo.24671587",
     "version": "0.1.3",
     "dateCreated": "2026-12-10",
     "dateModified": "2026-12-17",
-    "license": "https://spdx.org/licenses/TODO.html",
+    "license": "https://spdx.org/licenses/MIT.html",
     "developmentStatus": "active",
     "programmingLanguage": [
         {
@@ -24,50 +26,116 @@
             "url": "https://www.python.org/"
         }
     ],
-    "runtimePlatform": "TODO: e.g. R >= 4.4, Python >= 3.11",
-    "softwareRequirements": [
+    "hasPart": [
         {
-            "@type": "SoftwareApplication",
-            "name": "TODO: package name",
-            "version": "TODO",
-            "identifier": "TODO",
-            "runtimePlatform": "R"
+            "@type": "Dataset",
+            "@id": "https://doi.org/10.5281/zenodo.24671587",
+            "name": "Extant distribution of Ecosystem Functional Groups of the IUCN Global Ecosystem Typology in Australia: 90m Best-Candidate Spatial Dataset",
+            "description": "Synthesis of cross-referencing products representing the extant distribution of best-candidates Ecosystem Functional Groups of the IUCN Global Ecosystem Typology in Australia.",
+            "license": "https://spdx.org/licenses/CC-BY-4.0.html",
+            "url": "https://zenodo.org/records/25195050"
+        },
+        {
+            "@type": "Dataset",
+            "name": "Australian Terrestrial Ecosystem Map: distribution of Ecosystem Funcional Groups of the IUCN Global Ecosystem Typology (90m Best-Candidate Spatial Dataset)",
+            "description": "Synthesis of cross-referencing products representing the pre-clearing distribution of best-candidates Ecosystem Functional Groups of the IUCN Global Ecosystem Typology in Australia.",
+            "license": "https://spdx.org/licenses/CC-BY-4.0.html",
+            "url": "https://zenodo.org/uploads/24560204"
         }
     ],
     "keywords": [
         "ecosystem indicators",
         "IUCN Global Ecosystem Typology",
         "FAIR",
-        "vocabulary crosswalk",
-        "TODO"
+        "cross-referencing"
     ],
     "author": [
         {
             "@type": "Person",
-            "@id": "https://orcid.org/TODO",
-            "givenName": "TODO",
-            "familyName": "TODO",
-            "email": "TODO",
-            "affiliation": {
-                "@type": "Organization",
-                "name": "TODO"
-            }
+            "givenName": "José R.",
+            "familyName": "Ferrer-Paris",
+            "@id": "https://orcid.org/0000-0002-9554-3395",
+            "email": "j.ferrer@unsw.edu.au",
+            "affiliation": [
+                {
+                    "@type": "Organization",
+                    "name": "Centre for Ecosystem Science, UNSW Sydney"
+                },
+                {
+                    "@type": "Organization",
+                    "name": "IUCN Commission on Ecosystem Management",
+                    "@id": "https://ror.org/00ybvyr04"
+                }
+            ]
+        },
+        {
+            "@type": "Person",
+            "givenName": "Elliot",
+            "familyName": "Gould",
+            "@id": "https://orcid.org/0000-0002-6585-538X",
+            "email": "elliot.gould@unsw.edu.au",
+            "affiliation": [
+                {
+                    "@type": "Organization",
+                    "name": "Centre for Ecosystem Science, UNSW Sydney"
+                }
+            ]
+        },
+        {
+            "@type": "Person",
+            "givenName": "Abhimanyu Raj",
+            "familyName": "Singh",
+            "@id": "https://orcid.org/0000-0002-2279-7060",
+            "email": "abhimanyu.singh@unsw.edu.au",
+            "affiliation": [
+                {
+                    "@type": "Organization",
+                    "name": "Centre for Ecosystem Science, UNSW Sydney"
+                },
+                {
+                    "@type": "Organization",
+                    "name": "QCIF"
+                }
+            ]
         }
     ],
-    "contributor": [],
+    "contributor": [
+        {
+            "@type": "Person",
+            "givenName": "Mark G.",
+            "familyName": "Tozer",
+            "@id": "https://orcid.org/0000-0002-7373-0077",
+            "affiliation": [
+                {
+                    "@type": "Organization",
+                    "name": "Centre for Ecosystem Science, UNSW Sydney"
+                }
+            ]
+        },
+        {
+            "@type": "Person",
+            "givenName": "David A.",
+            "familyName": "Keith",
+            "@id": "https://orcid.org/0000-0002-7627-4150",
+            "affiliation": [
+                {
+                    "@type": "Organization",
+                    "name": "Centre for Ecosystem Science, UNSW Sydney"
+                },
+                {
+                    "@type": "Organization",
+                    "name": "IUCN Commission on Ecosystem Management",
+                    "@id": "https://ror.org/00ybvyr04"
+                }
+            ]
+        }
+    ],
     "maintainer": {
-        "@id": "https://orcid.org/TODO"
-    },
-    "isPartOf": {
-        "@type": "SoftwareSourceCode",
-        "name": "Ecosystem Indicator Workflows",
-        "identifier": "https://doi.org/10.3565/j5sq-a757"
+        "@id": "https://orcid.org/0000-0002-9554-3395"
     },
     "funder": {
         "@type": "Organization",
         "name": "Australian Research Data Commons (ARDC)"
     },
-    "funding": "TODO: grant ID, or delete if not applicable",
-    "referencePublication": [],
-    "continuousIntegration": "TODO: CI URL, or delete"
+    "funding": "https://doi.org/10.3565/j5sq-a757"
 }
