@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: >-
-  Cross-referencing the `<name-of-the-vegetation-survey>` of `<place>` to the IUCN Global Ecosystem Typology
+  Australian Terrestrial Ecosystems Map: distribution of ecosystem functional groups in Australia based on state-level datasets cross-referenced to level 3 of the IUCN Global Ecosystem Typology.
 message: >-
   If you use these scripts and dataset, please cite it using
   the metadata from this file.
@@ -15,13 +15,23 @@ authors:
     family-names: Tozer
     affiliation: Centre for Ecosystem Science, UNSW Sydney
     orcid: 'https://orcid.org/0000-0002-7373-0077'
+  - given-names: Elliot
+    family-names: Gould
+    email: elliot.gould@unsw.edu.au
+    affiliation: Centre for Ecosystem Science, UNSW Sydney
+    orcid: 'https://orcid.org/0000-0002-6585-538X'
+  - given-names: Abhimanyu Raj
+    family-names: Singh
+    email: abhimanyu.singh@unsw.edu.au
+    affiliation: Centre for Ecosystem Science, UNSW Sydney; QCIF
+    orcid: 'https://orcid.org/0000-0002-2279-7060'
   - given-names: David A.
     family-names: Keith
     affiliation: Centre for Ecosystem Science, UNSW Sydney; IUCN Commission on Ecosystem Management
     orcid: 'https://orcid.org/0000-0002-7627-4150'
 repository-code: >-
-  https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidatesF
+  https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates
 license: CC-BY-4.0
-commit: <commit-SHA>
+commit: e158d85f80edb4700ec04ac7ac90bf5c470c7f87
 version: 0.1.3
 date-released: '2026-12-17'

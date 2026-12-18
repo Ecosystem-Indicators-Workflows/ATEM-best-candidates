@@ -5,7 +5,7 @@
     ],
     "@type": "SoftwareSourceCode",
     "name": "ATEM-best-candidates",
-    "description": "The Australian Terrestrial Ecosystems Map represents the spatial distribution of ecosystem functional groups in Australia based on spatial and conceptual synthesis of state-level datasets cross-referenced to level 3 of the IUCN Global Ecosystem Typology.",
+    "description": "Code repository to generate the Australian Terrestrial Ecosystems Map best candidate product that represents the spatial distribution of ecosystem functional groups in Australia based on spatial and conceptual synthesis of state-level datasets cross-referenced to level 3 of the IUCN Global Ecosystem Typology.",
     "codeRepository": "https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates",
     "issueTracker": "https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates/issues",
     "readme": "https://github.com/Ecosystem-Indicators-Workflows/ATEM-best-candidates/blob/main/README.md",

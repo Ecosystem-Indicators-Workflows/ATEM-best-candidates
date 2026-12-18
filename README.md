@@ -25,7 +25,8 @@ style="width:7in;height:5in" />
 
 </div>
 
-<figcaption> Simplified data provenance graph.</figcaption> </figure>
+<figcaption> Simplified data provenance graph. This is a preliminary
+version of the graph to be updated.</figcaption> </figure>
 
 </div>
 
@@ -33,10 +34,11 @@ style="width:7in;height:5in" />
 
 ## Code repository: ATEM-best-candidates
 
-The Australian Terrestrial Ecosystems Map represents the spatial
-distribution of ecosystem functional groups in Australia based on
-spatial and conceptual synthesis of state-level datasets
-cross-referenced to level 3 of the IUCN Global Ecosystem Typology.
+Code repository to generate the Australian Terrestrial Ecosystems Map
+best candidate product that represents the spatial distribution of
+ecosystem functional groups in Australia based on spatial and conceptual
+synthesis of state-level datasets cross-referenced to level 3 of the
+IUCN Global Ecosystem Typology.
 
 **Version:** 0.1.3<br> **Release Date:** 2026-12-17<br> **Code
 License:** <https://spdx.org/licenses/MIT.html><br> **Workflow
@@ -64,20 +66,19 @@ Contributors of input data and scientific oversight:
 
 The code in this repository produces the following data packages:
 
-**Extant distribution of Ecosystem Functional Groups of the IUCN Global
-Ecosystem Typology in Australia: 90m Best-Candidate Spatial Dataset**:
-Synthesis of cross-referencing products representing the extant
-distribution of best-candidates Ecosystem Functional Groups of the IUCN
-Global Ecosystem Typology in Australia.
-<https://spdx.org/licenses/CC-BY-4.0.html><br>
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24671587.svg)](https://doi.org/10.5281/zenodo.24671587)<br><br>
 **Australian Terrestrial Ecosystem Map: distribution of Ecosystem
 Funcional Groups of the IUCN Global Ecosystem Typology (90m
 Best-Candidate Spatial Dataset)**: Synthesis of cross-referencing
 products representing the pre-clearing distribution of best-candidates
 Ecosystem Functional Groups of the IUCN Global Ecosystem Typology in
 Australia. <https://spdx.org/licenses/CC-BY-4.0.html><br> DRAFT in
-preparation<br><br>
+preparation<br><br> **Extant distribution of Ecosystem Functional Groups
+of the IUCN Global Ecosystem Typology in Australia: 90m Best-Candidate
+Spatial Dataset**: Synthesis of cross-referencing products representing
+the extant distribution of best-candidates Ecosystem Functional Groups
+of the IUCN Global Ecosystem Typology in Australia.
+<https://spdx.org/licenses/CC-BY-4.0.html><br>
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24671587.svg)](https://doi.org/10.5281/zenodo.24671587)<br><br>
 
 Please see the corresponding data repositories for full metadata,
 including full list of authors and contributors for each data product.
