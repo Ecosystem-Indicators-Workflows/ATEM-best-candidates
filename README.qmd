@@ -1,4 +1,5 @@
 ---
+title: "Australian Terrestrial Ecosystems Map: Best candidate EFGs"
 format:
   gfm:
     output-file: README.md
@@ -8,7 +9,18 @@ execute:
   message: false
 ---
 
-<!-- README.md is generated from README.qmd. Please edit that file -->
+The Australian Terrestrial Ecosystems Map (ATEM) represents the spatial distribution of terrestrial and some transitional ecosystem functional groups in Australia based on spatial and conceptual synthesis of state-level and national-level datasets cross-referenced to level 3 of the IUCN Global Ecosystem Typology.
+
+## Data provenance 
+
+This repository contains code to reproduce the workflow for generating the ATEM product. This code depends on input datasets generated beforehand. Outputs are uploaded to an external data repository, the repository metadata includes links to these associated datasets.
+
+```{dot}
+//| fig-cap: "Simplified data provenance graph. This is a preliminary version of the graph to be updated."
+//| file: docs-src/provenance_template.dot
+```
+
+<!-- This section of README.md is generated from README.qmd by inspecting the `codemeta.json` file. Please edit those files -->
 
 ```{r}
 #| eval: true
@@ -120,13 +132,10 @@ meta <-
     fromJSON("codemeta.json", simplifyVector = FALSE)
 ```
 
-# `r meta$name`
+
+## Code repository: `r meta$name`
 
 `r meta$description`
-
-> *Note: This `README.md` is dynamically generated from [`README.qmd`](README.qmd) by inspecting the `codemeta.json` file.
-
-## Code repository
 
 ```{r}
 #| results: asis
@@ -174,16 +183,25 @@ Please see the corresponding data repositories for full metadata, including full
 ---
 
 
-# Repository File Structure
+## Repository File Structure
+
+### Main folders
+
+These are the main components of this repository:
 
 |Folder|Content|Notes|
 |---|---|---|
-|`.fair/`, `.github/`, `fair/`|FAIR assessment||
-|`assets/`, `docs/`|Documentation files||
 |`data/`|All input data for the repository belongs under `/data/`, which consists of several sub-directories|The `data/source-data` directory is reserved for third party and heavy datasets and is ignored by Git. See `/data/README.md` for details.|
 |`docs-src/`|Source of documentation files||
 |`references/`| Contains all references in `bibtex` format. |Core bibliographic references are recorded in `references/main.bib`, including commented sections for main references and for software references. Case-study specifc references are to be recorded in `references/additional.bib`, including sections for data sources and other case-study specific references.|
 |`results/` | All workflow outputs are written to the `./results/` directory, with each key output dataset in its own subdirectory. These outputs are uploaded to <zenodo.org> as separate data packages.| The `./results/` directory is ignored by Git, except for `README.qmd` and `LICENSE` files. |
 |`scripts/`|||
+
+### Other folders and files
+
+|Files and folders|Notes|
+|---|---|---|
+|`.fair/`, `.github/`, `fair/`|FAIR assessment|
+|`assets/`, `docs/`|Documentation files|
 | `.gitignore`, `.Renviron.required` | runtime variables and other configuration files |  |
-| `CITATION.cff`, `codemeta.json`, `LICENSE`, `README.md`, `README.qmd` | Metadata and READMEs |  |
+| `CITATION.cff`, `codemeta.json`, `LICENSE`, `README.md`, `README.qmd` | Metadata and READMEs | 

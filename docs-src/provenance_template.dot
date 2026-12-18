@@ -1,10 +1,10 @@
 digraph provenance {
-  graph [rankdir=LR, bgcolor="white", fontname="Helvetica", label="Data package provenance (illustrative)", labelloc=t, fontsize=20, nodesep=0.28, ranksep=1.0];
+  graph [rankdir=LR, bgcolor="white", fontname="Helvetica", label="Data package provenance", labelloc=t, fontsize=20, nodesep=0.28, ranksep=1.0];
   node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, color="#AAB8C5", fillcolor="#F4F7FA"];
   edge [color="#8193A5", arrowsize=0.65];
-  package_01 [label="Ecosystem indicators package\n10 output files | version: 0.1.0", fillcolor="#D7EAF8", penwidth=2];
-  package_02 [label="Ecosystem indicators package\n10 output files | version: 0.1.0", fillcolor="#D7EAF8", penwidth=2];
+  
   // Edges point from source components to derived files, then to the package.
+  subgraph cluster_0 {
   file_01 [label="output_01.csv", fillcolor="#E2F2E8"];
   file_02 [label="output_02.csv", fillcolor="#E2F2E8"];
   file_03 [label="output_03.csv", fillcolor="#E2F2E8"];
@@ -14,9 +14,8 @@ digraph provenance {
   file_07 [label="output_07.csv", fillcolor="#E2F2E8"];
   file_08 [label="output_08.csv", fillcolor="#E2F2E8"];
   file_09 [label="output_09.csv", fillcolor="#E2F2E8"];
-  file_10 [label="output_10.csv", fillcolor="#E2F2E8"];
 
-  gis_01 [label="gis_source_01.gpkg\nSource: External GIS collection\nAuthor: Third-party provider\nLicence: CC BY 4.0", fillcolor="#FFF0D9"];
+    gis_01 [label="gis_source_01.gpkg\nSource: External GIS collection\nAuthor: Third-party provider\nLicence: CC BY 4.0", fillcolor="#FFF0D9"];
   gis_02 [label="gis_source_02.gpkg\nSource: External GIS collection\nAuthor: Third-party provider\nLicence: CC BY 4.0", fillcolor="#FFF0D9"];
   gis_03 [label="gis_source_02.gpkg\nSource: External GIS collection\nAuthor: Third-party provider\nLicence: CC BY 4.0", fillcolor="#FFF0D9"];
   gis_04 [label="gis_source_02.gpkg\nSource: External GIS collection\nAuthor: Third-party provider\nLicence: CC BY 4.0", fillcolor="#FFF0D9"];
@@ -25,9 +24,7 @@ digraph provenance {
   gis_07 [label="gis_source_02.gpkg\nSource: External GIS collection\nAuthor: Third-party provider\nLicence: CC BY 4.0", fillcolor="#FFF0D9"];
   gis_08 [label="gis_source_02.gpkg\nSource: External GIS collection\nAuthor: Third-party provider\nLicence: CC BY 4.0", fillcolor="#FFF0D9"];
   gis_09 [label="gis_source_02.gpkg\nSource: External GIS collection\nAuthor: Third-party provider\nLicence: CC BY 4.0", fillcolor="#FFF0D9"];
-  gis_10 [label="gis_source_02.gpkg\nSource: External GIS collection\nAuthor: Third-party provider\nLicence: CC BY 4.0", fillcolor="#FFF0D9"];
-
-  table_01 [label="table_source_01.csv\nSource: Team field observations\nAuthor: Research team\nLicence: CC BY 4.0", fillcolor="#EEE6F9"];
+    table_01 [label="table_source_01.csv\nSource: Team field observations\nAuthor: Research team\nLicence: CC BY 4.0", fillcolor="#EEE6F9"];
   table_02 [label="table_source_02.csv\nSource: Team field observations\nAuthor: Research team\nLicence: CC BY 4.0", fillcolor="#EEE6F9"];
   table_03 [label="table_source_03.csv\nSource: Team field observations\nAuthor: Research team\nLicence: CC BY 4.0", fillcolor="#EEE6F9"];
   table_04 [label="table_source_04.csv\nSource: Team field observations\nAuthor: Research team\nLicence: CC BY 4.0", fillcolor="#EEE6F9"];
@@ -36,8 +33,25 @@ digraph provenance {
   table_07 [label="table_source_03.csv\nSource: Team field observations\nAuthor: Research team\nLicence: CC BY 4.0", fillcolor="#EEE6F9"];
   table_08 [label="table_source_04.csv\nSource: Team field observations\nAuthor: Research team\nLicence: CC BY 4.0", fillcolor="#EEE6F9"];
   table_09 [label="table_source_01.csv\nSource: Team field observations\nAuthor: Research team\nLicence: CC BY 4.0", fillcolor="#EEE6F9"];
+  label="Inputs from cross-referencing state level datasets";
+  }
+
+  subgraph cluster_1 {
+  file_10 [label="output_10.csv", fillcolor="#E2F2E8"];
+  gis_10 [label="gis_source_02.gpkg\nSource: External GIS collection\nAuthor: Third-party provider\nLicence: CC BY 4.0", fillcolor="#FFF0D9"];
   table_10 [label="table_source_02.csv\nSource: Team field observations\nAuthor: Research team\nLicence: CC BY 4.0", fillcolor="#EEE6F9"];
-  
+  label="Inputs from cross-referencing national level datasets";
+    }
+  subgraph cluster_2 {
+    mosaic;
+    package_01 [label="Ecosystem indicators package\n10 output files | version: 0.1.0", fillcolor="#D7EAF8", penwidth=2];
+  label="Spatial data processing step: pre-clearing distribution";
+  }
+  subgraph cluster_3 {
+    overlay;
+    package_02 [label="Ecosystem indicators package\n10 output files | version: 0.1.0", fillcolor="#D7EAF8", penwidth=2];
+  label="Spatial data processing step: extant distribution";
+  }
   gis_01 -> table_01 -> file_01 -> mosaic;
   gis_02 -> table_02 -> file_02 -> mosaic;
   gis_03 -> table_03 -> file_03 -> mosaic;
@@ -49,6 +63,6 @@ digraph provenance {
   gis_09 -> table_09 -> file_09 -> mosaic;
   gis_10 -> table_10 -> file_10 -> overlay;
   mosaic -> package_01;
-  mosaic -> overlay;
+  mosaic -> package_02;
   overlay -> package_02;
 }
